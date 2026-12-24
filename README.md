@@ -1,5 +1,9 @@
 # Plexus
 
+<a href="https://joaodiniscosta.github.io/Plexus/"><img src="docs/demo.webp" width="100%" alt="Demo of Plexus: changing one digit changes the whole glass disc, a file is registered, the same file laid over it cancels out, a changed one does not, and turning the ring takes the page from black to white."></a>
+
+**[Open the app](https://joaodiniscosta.github.io/Plexus/)** or [watch the demo as a video](https://joaodiniscosta.github.io/Plexus/demo.mp4).
+
 **Every file, written in glass.** Plexus works out the fingerprint of a file, writes it on a glass disc, and registers it on a blockchain, so you can prove later that the file existed and hasn't changed.
 
 The file never leaves your device. Only its fingerprint is registered.
