@@ -1,56 +1,69 @@
-# Plexus 🔐
+# Plexus
 
-**The immutable cryptographic registry for documents.**
+**Every file, written in glass.** Plexus works out the fingerprint of a file, writes it on a glass disc, and registers it on a blockchain, so you can prove later that the file existed and hasn't changed.
 
-![Plexus Dashboard](public/assets/Plexus.png)
+The file never leaves your device. Only its fingerprint is registered.
 
-## Overview
+## The disc is the fingerprint
 
-Plexus allows users to register digital files on a local blockchain and later verify their integrity. The system generates a SHA-256 hash of the document locally in the browser and stores it on-chain, ensuring the original file is never uploaded or exposed.
+Optical memory in silica glass stores data as tiny gratings that turn polarised light. Plexus draws a fingerprint the same way. A SHA-256 fingerprint is 64 hexadecimal digits, and the disc has 64 marks along a spiral, from the middle out. In each mark, 2 bits are the angle of the grating and 2 bits are how much it delays the light, which is what gives it a colour. Nothing is lost, so the fingerprint can be **read back from the glass**.
 
-## Features
+The colours aren't picked from a palette. They're worked out from 13 wavelengths of light crossing a polariser, the glass and a second polariser (`src/lib/optics.js`).
 
-- **Cryptographic Anchoring:** Secures file hashes and metadata on the blockchain.
-- **Integrity Auditing:** Verifies if a document matches the on-chain registry.
-- **Certificate Export:** Generates an automated, downloadable HTML proof of registry.
-- **Client-Side Hashing:** All cryptographic operations run directly in the browser.
-- **Native SVG Topology:** Dynamic network background rendering without WebGL dependencies.
+**Two equal discs cancel out.** To compare files, Plexus lays one disc over the other, turned by a quarter. If the fingerprints are the same, the second undoes what the first did to the light and the colours vanish. If a single character is different, they don't.
 
-## Project Structure
+**The ring is the light switch.** It's the second polariser. Turn it and the page goes from black to white, and the colours of the glass turn into their opposites.
 
-The repository is structured as a monorepo containing both the interface and the blockchain infrastructure.
+## Using it
 
-- `/src`: React frontend, Framer Motion animations, and Ethers.js integration.
-- `/blockchain`: Solidity smart contracts, Python deployment scripts (`deploy.py`), and Ganache configurations.
+1. **Drop a file.** Plexus tells you whether it's registered. There are no separate modes for registering and checking.
+2. **Register it** if it's new. A public note is optional.
+3. **Check it later.** The same file gives the same disc. If a file with the same name has changed, Plexus lays the two discs together and shows they don't match.
+4. **Save the certificate.** It explains how to check the file without Plexus.
 
-## Prerequisites
-
-- Node.js and npm
-- Python 3.x
-- Local Ganache network running on `http://127.0.0.1:8545`
-
-## Installation & Setup
-
-1. **Deploy the Smart Contract**
-   Navigate to the blockchain directory and run the deployment script to inject the contract into your Ganache network.
-
-```bash
-cd blockchain
-pip install -r requirements.txt
-python deploy.py
-```
-
-2. **Configure the Interface**
-   Copy the generated contract address (found in `blockchain/plexus_address.txt`) and update the `CONTRACT_ADDRESS` constant at the top of `src/App.js`.
-
-3. **Start the Frontend**
-   Return to the project root, install the required packages, and start the development server.
+## Running it
 
 ```bash
 npm install
-npm start
+npm run dev      # with a practice registry, kept in the browser
+npm test         # the encoding, and the contract on a real local chain
 ```
 
-## Security Note
+### With a local blockchain
 
-This is a proof-of-concept application connected to a local Ganache testnet. Do not use this configuration for production environments without migrating to a secure node provider and fully auditing the smart contracts.
+```bash
+npm run chain    # in one terminal
+npm run deploy   # in another: deploys the contract and writes .env.local
+npm run dev
+```
+
+### On a public test network
+
+```bash
+RPC_URL=https://... PRIVATE_KEY=0x... npm run deploy
+```
+
+Use a key that holds nothing but test funds, and don't save it in a file. The command prints the three settings the app needs. Put them in `.env.local`, or in the repository under Settings, Secrets and variables, Actions, Variables. Reading needs no wallet. Registering uses the wallet in the browser.
+
+Every push to `main` is tested and published to GitHub Pages, once Settings, Pages has *GitHub Actions* as its source.
+
+## Decisions worth knowing
+
+- **Anyone can register, and one fingerprint can have several records.** If only the first counted, somebody watching the network could copy a pending fingerprint and take its place.
+- **File names stay out of the chain.** They used to be published with every record, and a file name can say a lot.
+- **A registry that doesn't answer is not a verdict.** Plexus never says a file has changed because the network is down.
+- **What this proves:** that the file existed by the time of the block, and that an address registered it. It doesn't prove who wrote it.
+
+## Where things are
+
+| Path | What it holds |
+| --- | --- |
+| `contracts/PlexusRegistry.sol` | The registry. Run `npm run compile` after changing it |
+| `src/lib/glass.js` | From fingerprint to marks, and back |
+| `src/lib/optics.js` | What polarised light does on its way through |
+| `src/lib/scope.js` | The discs and the word, in WebGL |
+| `src/lib/light.js` | The angle of the ring, which the whole page follows |
+| `src/chain/` | The registry on a network, and the practice one |
+| `src/ui/` | The stage, the ring, the registered discs, the certificate |
+
+Built with React, Vite and ethers. Type: Anybody by Etcetera Type Company, under the SIL Open Font License (`src/fonts/OFL.txt`).
