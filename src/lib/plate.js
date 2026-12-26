@@ -7,18 +7,32 @@ const RAD = Math.PI / 180;
 export const REST = 11.25; // with the polarisers here, no mark is ever completely dark
 
 let shared; // one hidden drawing surface does every still
-export function drawPlate(canvas, bytes, dark, tilt = [0.09, -0.07]) {
+const surface = () => {
   if (shared === undefined) { shared = { canvas: document.createElement("canvas") }; shared.scope = createScope(shared.canvas); }
-  const { scope, canvas: from } = shared;
+  return shared;
+};
+/** Gets it ready ahead of time, so that the page doesn't stop for it while somebody scrolls. */
+export function warm() {
+  const { scope, canvas } = surface();
+  if (!scope) return;
+  canvas.width = canvas.height = 8;
+  scope.load(0, new Uint8Array(32), true);
+  scope.draw({ x: 4, y: 4, radius: 4, polariser: 0, analyser: 0, discs: [{}] });
+}
+/** `turn` is how far the polarisers still have to go, in degrees, and `shown` how much of the light is there. */
+export function drawPlate(canvas, bytes, dark, { tilt = [0.09, -0.07], turn = 0, shown = 1, rough = false } = {}) {
+  const { scope, canvas: from } = surface();
   if (!scope) return false;
-  const size = canvas.width;
+  const size = rough ? Math.round(canvas.width * 0.55) : canvas.width; // while it moves, fewer pixels will do
   if (from.width !== size) from.width = from.height = size;
   scope.load(0, bytes, true);
   scope.draw({
-    x: size / 2, y: size / 2, radius: size * 0.485, polariser: REST * RAD, analyser: (REST + (dark ? 90 : 0)) * RAD, dark: dark ? 1 : 0,
+    x: size / 2, y: size / 2, radius: size * 0.485, polariser: (REST + turn) * RAD, analyser: (REST + turn + (dark ? 90 : 0)) * RAD, dark: dark ? 1 : 0,
     discs: [{ tiltX: tilt[0], tiltY: tilt[1] }],
   });
-  canvas.getContext("2d").drawImage(from, 0, 0);
+  const g = canvas.getContext("2d");
+  g.globalAlpha = 1; g.fillStyle = dark ? "#000" : "#fff"; g.fillRect(0, 0, canvas.width, canvas.height);
+  g.globalAlpha = shown; g.drawImage(from, 0, 0, canvas.width, canvas.height);
   return true;
 }
 

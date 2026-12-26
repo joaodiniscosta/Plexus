@@ -78,7 +78,7 @@ export default function Dial({ x, y, inner, band, small, progress }) {
   return (
     <svg className="dial" style={{ left: x - size / 2, top: y - size / 2 }} width={size} height={size} viewBox={`${-size / 2} ${-size / 2} ${size} ${size}`}>
       <defs><path id={id} d={arcText} /></defs>
-      <g ref={turning} className="turning">
+      <g className="arc"><g ref={turning} className="turning">
         <circle r={inner} /><circle r={outer} />
         <path d={ticks} />
         {["Dark", "Light"].map((name, i) => (
@@ -86,7 +86,7 @@ export default function Dial({ x, y, inner, band, small, progress }) {
             <textPath href={`#${id}`} startOffset="50%" textAnchor="middle"><tspan className="name">{name}</tspan>{(name === "Dark") === dark && <tspan dx="10">{dark ? "turn for light" : "turn for dark"}</tspan>}</textPath>
           </text>
         ))}
-      </g>
+      </g></g>
       <path className="index" d={`M0 ${outer + 2}l5 9h-10z`} />
       {progress !== null && <circle className="done" r={inner - 5} strokeDasharray={`${long * progress} ${long}`} transform="rotate(90)" />}
       <circle

@@ -1,0 +1,31 @@
+/* How the page arrives. Nothing here runs with reduced motion, and nothing stays afterwards. --malus is sin², the law of light through two polarisers. */
+:root{--malus:linear(0,.024 10%,.095 20%,.206 30%,.345 40%,.5 50%,.655 60%,.794 70%,.905 80%,.976 90%,1);--settle:cubic-bezier(.16,.8,.24,1)}
+html:not([data-stage]) #root{visibility:hidden}
+html:not([data-js]) .waiting{display:none}
+@keyframes lit{from{opacity:0}}
+@keyframes come-round{from{transform:rotate(-150deg)}}
+
+/* While it waits. Only seen on a slow connection. */
+.waiting{position:fixed;inset:0;z-index:80;display:grid;place-items:center;pointer-events:none;transition:opacity .4s,visibility .4s;animation:lit .5s .3s backwards}
+html[data-stage] .waiting{opacity:0;visibility:hidden}
+.waiting svg{width:76px;height:76px;fill:none;stroke:var(--ink);stroke-width:1.2;overflow:visible}
+@keyframes grow{from{opacity:.12}}
+.waiting g{animation:round 2.4s cubic-bezier(.6,0,.3,1) infinite;transform-origin:38px 38px}
+@keyframes round{to{transform:rotate(180deg)}}
+
+/* The first screen */
+[data-stage=in] nav{animation:lit .9s .35s var(--malus) backwards}
+[data-stage=in] .dial .index{animation:lit 1.1s .1s var(--malus) backwards}
+[data-stage=in] .panel>*{animation:lit .9s calc(.7s + var(--n,0)*.09s) var(--malus) backwards}
+.panel>:nth-child(2){--n:1}.panel>:nth-child(3){--n:2}.panel>:nth-child(4){--n:3}.panel>:nth-child(5){--n:4}.panel>:nth-child(6){--n:5}.panel>:nth-child(7){--n:6}
+[data-stage=in] .dial .arc{animation:lit .7s var(--malus) backwards,come-round 2s var(--settle) backwards}
+
+/* Each part after it */
+.arrives:not(.row,.is-in,.is-still){opacity:0}
+.arrives.is-in:not(.row){animation:lit .8s var(--wait) cubic-bezier(.25,.5,.3,1) backwards}
+.specimen-disc.is-in>svg{animation:come-round 1.5s var(--wait) var(--settle) backwards}
+
+/* The rack, before the registry has answered: glass with nothing written on it. */
+.row .is-clear{mix-blend-mode:normal}
+.row .is-clear span{display:block;width:var(--disc);height:var(--disc);border:1.5px solid var(--line);border-radius:50%;animation:grow 1.4s var(--malus) infinite alternate}
+@media(prefers-reduced-motion:reduce){.waiting,.waiting *,.row .is-clear span,[data-stage] nav,[data-stage] .dial *,[data-stage] .panel>*{animation:none!important}}

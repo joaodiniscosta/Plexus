@@ -49,6 +49,14 @@ function fieldOf(bytes) {
   return out;
 }
 
+// The same few discs are drawn many times while they arrive.
+const known = new Map();
+function fieldFor(bytes) {
+  const key = bytes.join();
+  if (!known.has(key)) { if (known.size > 16) known.delete(known.keys().next().value); known.set(key, fieldOf(bytes)); }
+  return known.get(key);
+}
+
 const BLANK = new Float32Array(FIELD * FIELD * 4).map((_, i) => (i % 4 === 1 ? 1 : 0));
 export const DONE = 84; // past the last mark, so the glass around it is finished too
 
@@ -223,7 +231,7 @@ export function createScope(canvas) {
      */
     load(disc, bytes, blank = false) {
       fields[disc * 2 + 1] = blank ? BLANK : fields[disc * 2];
-      fields[disc * 2] = bytes ? fieldOf(bytes) : BLANK;
+      fields[disc * 2] = bytes ? fieldFor(bytes) : BLANK;
       upload(disc * 2); upload(disc * 2 + 1);
       wiped[disc] = bytes ? 0 : 1;
       gl.uniform2fv(u.wiped, wiped);

@@ -73,11 +73,12 @@ export default function Rack({ rack, names, info, trial, onCompare, onCertificat
         <p className="wrap notice">Nothing here yet. The first file you register stands here.</p>
       ) : (
         <>
-          <ul className="row" ref={row} tabIndex={-1} aria-busy={!rack.list}>
+          <ul key={rack.list ? "discs" : "clear"} className="row" ref={row} tabIndex={-1} aria-busy={!rack.list}>
+            {!rack.list && [0, 1, 2, 3].map((i) => <li key={i} className="is-clear" aria-hidden="true"><span /></li>)}
             {list.map((item, i) => (
               <li key={`${toHex(item.hash)}${item.issuer}`}>
                 <button type="button" aria-current={i === here || undefined} aria-label={`${nameOf(item)}, ${dayOf(item.time)}`} onClick={() => goTo(i)} onFocus={(e) => { if (e.currentTarget.matches(":focus-visible")) goTo(i); }}>
-                  <Plate bytes={item.hash} size={720} />
+                  <Plate bytes={item.hash} size={720} wait={i * 90} />
                 </button>
               </li>
             ))}

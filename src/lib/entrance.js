@@ -1,0 +1,72 @@
+// How the page arrives: the ring turns into place and the light comes up, then the words, then each part when it
+// comes into view. How bright a thing is follows Malus's law, as the light
+// through two polarisers does.
+const root = document.documentElement;
+const BLOCKS = ".rack-head>*,.row,.rack .facts>*,.reading-words>*,.specimen-disc,.says,.digits,.code";
+/** Nothing is animated for people who asked for less motion. */
+export const animated = () => !matchMedia("(prefers-reduced-motion: reduce)").matches;
+export const clamp = (v) => Math.min(1, Math.max(0, v));
+export const malus = (k) => Math.sin((clamp(k) * Math.PI) / 2) ** 2;
+export const settle = (k) => 1 - (1 - clamp(k)) ** 3;
+
+/** Waits for the letters, but never for long. */
+export const ready = () => Promise.race([Promise.all([400, 260].map((w) => document.fonts.load(`${w} 40px Anybody`).catch(() => {}))), new Promise((r) => { setTimeout(r, 900); })]);
+
+export function begin() {
+  root.dataset.stage = "in";
+  dispatchEvent(new Event("entrance"));
+  clearTimeout(begin.end);
+  begin.end = setTimeout(() => { root.dataset.stage = "done"; }, 3200);
+}
+
+/** Runs `draw` with 0 to 1, now or when the part it is in arrives. */
+export function onArrive(el, long, draw) {
+  const here = el.closest("[data-here]");
+  const own = Number(el.dataset.wait || 0);
+  // It may have come into view a moment before there was anything to draw.
+  const late = here && Number(here.dataset.here) + own + long > performance.now();
+  if (!animated() || !el.closest("main") || (here && !late)) { draw(1); return () => {}; }
+  let frame = 0;
+  const go = ({ detail: wait }) => {
+    if (wait < 0) { draw(1); return; }
+    const start = performance.now() + wait + own;
+    const step = (now) => { const k = clamp((now - start) / long); draw(k); if (k < 1) frame = requestAnimationFrame(step); };
+    frame = requestAnimationFrame(step);
+  };
+  draw(0);
+  if (late) go({ detail: 0 }); else el.addEventListener("arrive", go, { once: true });
+  return () => { cancelAnimationFrame(frame); el.removeEventListener("arrive", go); };
+}
+
+/** Holds each part back until it comes into view. Parts can be added later, so it keeps looking. */
+export function watch(scope) {
+  if (!animated()) return () => {};
+  const known = new WeakSet();
+  const arrive = (el, order, still) => {
+    seen.unobserve(el);
+    const wait = still ? -1 : Math.min(order, 6) * 70;
+    el.style.setProperty("--wait", `${Math.max(0, wait)}ms`);
+    el.classList.add(still ? "is-still" : "is-in");
+    el.dataset.here = still ? -1e9 : performance.now();
+    for (const c of [el, ...el.querySelectorAll("canvas")]) c.dispatchEvent(new CustomEvent("arrive", { detail: wait }));
+    setTimeout(() => { el.classList.remove("arrives", "is-in", "is-still"); el.style.removeProperty("--wait"); }, still ? 0 : 2600);
+  };
+  const seen = new IntersectionObserver((list) => {
+    let order = 0;
+    for (const { target, isIntersecting } of list) if (isIntersecting) arrive(target, order++, false);
+    // After a jump down the page, what was left behind is simply there.
+    if (order) for (const el of scope.querySelectorAll(".arrives:not(.is-in,.is-still)")) if (el.getBoundingClientRect().bottom < 0) arrive(el, 0, true);
+  }, { rootMargin: "0px 0px -8% 0px" });
+  const look = () => scope.querySelectorAll(BLOCKS).forEach((el) => {
+    if (known.has(el)) return;
+    known.add(el);
+    if (el.closest(".facts") && scope.querySelector(".facts [data-here]")) return; // another disc's words, not a new part
+    el.classList.add("arrives"); seen.observe(el);
+  });
+  look();
+  const more = new MutationObserver(look);
+  more.observe(scope, { childList: true, subtree: true });
+  const focus = (e) => { const el = e.target.closest(".arrives:not(.is-in)"); if (el) arrive(el, 0, true); };
+  scope.addEventListener("focusin", focus);
+  return () => { seen.disconnect(); more.disconnect(); scope.removeEventListener("focusin", focus); };
+}

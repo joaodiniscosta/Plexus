@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { animated, malus, settle } from "../lib/entrance";
 import { light } from "../lib/light";
 import { REST, plateSvg } from "../lib/plate";
 import { DONE, createScope } from "../lib/scope";
@@ -8,6 +9,7 @@ import Dial from "./Dial.jsx";
 const RAD = Math.PI / 180;
 const FAR = 2.9; // where a second disc waits, in radii
 const CALM = 40000; // the light stops drifting after this long without a touch
+const LONG = 2000; // the way in
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const ease = (t) => 1 - (1 - t) ** 3;
 const glide = (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
@@ -69,8 +71,9 @@ export default function Stage({ sheet, over, same, sealed, progress }) {
     try { scope = createScope(el); } catch (error) { console.error(error); }
     if (!scope) { setFlat(true); return undefined; }
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let frame = 0, shown = true, touched = performance.now(), last = 0, scale = 0, slow = 0, counted = 0;
+    let frame = 0, shown = true, touched = performance.now(), last = 0, scale = 0, slow = 0, counted = 0, fewer = false;
     let drift = REST, tilt = [0.09, -0.07], lean = [0.09, -0.07], word = calm ? 1 : 0;
+    let begun = !animated() || !!document.documentElement.dataset.stage, intro = begun ? 1 : 0, came = 0;
     let sheetId = 0, wrote = null, second = null, seal = null, sealId = 0;
     const drag = { on: false, x: 0, y: 0, vx: 0, vy: 0 };
 
@@ -96,10 +99,14 @@ export default function Stage({ sheet, over, same, sealed, progress }) {
       last = t;
       let busy = drag.on;
 
+      // The way in. It runs once, and then the stage is as it always was.
+      if (!begun) { last = t; return; }
+      if (intro < 1) { came ||= t; intro = Math.min(1, (t - came) / LONG); word = 1; busy = true; }
+
       if (now.sheet.id !== sheetId) { // something new to write
         sheetId = now.sheet.id;
         scope.load(0, now.sheet.bytes, now.sheet.how === "write");
-        wrote = { t, long: calm || now.sheet.how === "still" ? 0 : now.sheet.how === "swap" ? 760 : now.sheet.bytes ? 1500 : 420 };
+        wrote = { t, long: calm || intro < 1 || now.sheet.how === "still" ? 0 : now.sheet.how === "swap" ? 760 : now.sheet.bytes ? 1500 : 420 };
       }
       let far = DONE, laser = 0;
       if (wrote) {
@@ -145,19 +152,23 @@ export default function Stage({ sheet, over, same, sealed, progress }) {
       const sway = calm ? 0 : pace * 0.02;
       for (const i of [0, 1]) lean[i] += (tilt[i] + Math.sin(t / (i ? 2900 : 2300)) * sway - lean[i]) * Math.min(1, dt * 0.007);
 
+      // A new size empties the canvas, so it has to come just before the drawing and not after it.
+      if (fewer) { fewer = false; scale = Math.max(0.7, scale * 0.78); resize(); }
       const { x, y, radius } = now.plan;
       const glass = { tiltX: lean[0], tiltY: lean[1] };
       const discs = [{ ...glass, progress: far, laser }];
+      let film = ease(word), ahead = 0;
+      if (intro < 1) { ahead = -150 * (1 - settle(intro)); film = 1; el.style.opacity = malus(intro * 1.7); } else if (el.style.opacity) el.style.opacity = "";
       if (second) discs.push({ ...glass, sign: -1, x: second.at + drag.x, y: drag.y });
       scope.draw({
-        x: x * scale, y: y * scale, radius: radius * scale, polariser: drift * RAD, analyser: (drift + light.angle) * RAD,
-        dark: light.dark ? 1 : 0, discs, flare, seal: run, word: ease(word),
+        x: x * scale, y: y * scale, radius: radius * scale, polariser: (drift + ahead) * RAD, analyser: (drift + ahead + light.angle) * RAD,
+        dark: light.dark ? 1 : 0, discs, flare, seal: run, word: film,
       });
 
       // If the device can't keep up, draw fewer pixels.
       if (!calm && scale > 0.7) {
         slow += t - (now.before || t); counted += 1; now.before = t;
-        if (counted === 24) { if (slow / 24 > 30) { scale = Math.max(0.7, scale * 0.78); resize(); } slow = counted = 0; }
+        if (counted === 24) { if (slow / 24 > 30) { fewer = true; } slow = counted = 0; }
       }
       if (busy) touched = Math.max(touched, t - CALM / 2);
       if (shown && (busy || (!calm && idle < CALM) || (calm && Math.hypot(lean[0] - tilt[0], lean[1] - tilt[1]) > 0.001))) next();
@@ -168,6 +179,8 @@ export default function Stage({ sheet, over, same, sealed, progress }) {
     live.current.resize = () => { scale = 0; resize(); wake(); };
     live.current.wake = wake;
     live.current.drag = drag;
+    const enter = () => { begun = true; intro = 0; came = 0; wake(); };
+    if (!begun) addEventListener("entrance", enter);
     resize(); wake();
 
     const lost = (e) => { e.preventDefault(); setFlat(true); };
@@ -187,6 +200,7 @@ export default function Stage({ sheet, over, same, sealed, progress }) {
     host.addEventListener("pointermove", move); host.addEventListener("pointerleave", leave);
     return () => {
       cancelAnimationFrame(frame); frame = -1;
+      removeEventListener("entrance", enter);
       seen.disconnect(); unwatch();
       el.removeEventListener("webglcontextlost", lost);
       host.removeEventListener("pointermove", move); host.removeEventListener("pointerleave", leave);

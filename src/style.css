@@ -5,8 +5,8 @@
 /* Two colours, black and white, and the light decides which is which (src/lib/light.js). Every other colour on the page is worked out from the glass. */
 :root{--ground:#000;--ink:#fff;--line:rgb(255 255 255/.3);--hush:rgb(255 255 255/.72);color-scheme:dark}
 @media(prefers-color-scheme:light){:root{--ground:#fff;--ink:#000;--line:rgb(0 0 0/.28);--hush:rgb(0 0 0/.72);color-scheme:light}}
-:root[data-ink=white]{--ink:#fff;--line:rgb(255 255 255/.3);--hush:rgb(255 255 255/.72);color-scheme:dark}
-:root[data-ink=black]{--ink:#000;--line:rgb(0 0 0/.28);--hush:rgb(0 0 0/.72);color-scheme:light}
+:root[data-ink=white]{--ground:#000;--ink:#fff;--line:rgb(255 255 255/.3);--hush:rgb(255 255 255/.72);color-scheme:dark}
+:root[data-ink=black]{--ground:#fff;--ink:#000;--line:rgb(0 0 0/.28);--hush:rgb(0 0 0/.72);color-scheme:light}
 
 *,*::before,*::after{box-sizing:border-box}
 html{background:var(--ground);-webkit-text-size-adjust:100%;scroll-behavior:smooth}

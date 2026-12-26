@@ -1,8 +1,10 @@
-import { useCallback, useEffect, useReducer, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useReducer, useRef, useState } from "react";
 import { configured, openRegistry } from "./chain/index";
 import { SAMPLE } from "./chain/trial";
 import { toHex } from "./lib/glass";
+import { begin as enter, ready, watch } from "./lib/entrance";
 import { ofFile, ofText } from "./lib/fingerprint";
+import { warm } from "./lib/plate";
 import Certificate from "./ui/Certificate.jsx";
 import Panel from "./ui/Panel.jsx";
 import Rack from "./ui/Rack.jsx";
@@ -39,6 +41,14 @@ export default function App() {
     openRegistry().then((opened) => { r = opened; setRegistry(opened); stock(opened); });
     return () => r?.destroy?.();
   }, [stock]);
+
+  useLayoutEffect(() => {
+    let left = false;
+    const stop = watch(document);
+    ready().then(() => { if (!left) enter(); });
+    const later = setTimeout(() => { try { warm(); } catch (error) { console.error(error); } }, 3400); // once the way in is over
+    return () => { left = true; clearTimeout(later); stop(); };
+  }, []);
 
   // The practice registry answers at once, so the text you type is checked as you go.
   const { text, step } = view;
