@@ -245,7 +245,8 @@ export function createScope(canvas) {
       lettered = 1;
       gl.uniform4f(u.wordAt, x, canvas.height - y - h, w, h);
     },
-    draw({ x, y, radius, polariser, analyser, discs, dark = 1, flare = 0, seal = 0, word = 1 }) {
+    /** `only` is a list of boxes, in pixels from the top left, when the rest is plain ground. */
+    draw({ x, y, radius, polariser, analyser, discs, dark = 1, flare = 0, seal = 0, word = 1, only }) {
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.uniform3f(u.view, x, canvas.height - y, radius);
       gl.uniform2f(u.filters, polariser, analyser);
@@ -254,7 +255,11 @@ export function createScope(canvas) {
       gl.uniform3fv(u.lean, discs.flatMap((d) => [d.tiltX || 0, d.tiltY || 0, d.sign ?? 1]));
       gl.uniform2f(u.flare, flare, seal);
       gl.uniform2f(u.ink, dark, lettered * word);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      if (!only) { gl.drawArrays(gl.TRIANGLES, 0, 3); return; }
+      gl.clearColor(1 - dark, 1 - dark, 1 - dark, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.enable(gl.SCISSOR_TEST);
+      for (const [left, top, w, h] of only) { gl.scissor(Math.floor(left), Math.floor(canvas.height - top - h), Math.ceil(w) + 1, Math.ceil(h) + 1); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+      gl.disable(gl.SCISSOR_TEST);
     },
     dispose() { gl.getExtension("WEBGL_lose_context")?.loseContext(); },
   };

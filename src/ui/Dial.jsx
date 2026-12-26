@@ -6,7 +6,7 @@ const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 export const useDark = () => useSyncExternalStore(light.watch, () => light.dark);
 
 /** The ring round the disc is the second polariser. Turn it and the page goes from black to white. */
-export default function Dial({ x, y, inner, band, small, progress }) {
+export default function Dial({ x, y, inner, band, small, progress, arc: ring }) {
   const id = useId();
   const turning = useRef(null);
   const frame = useRef(0);
@@ -78,7 +78,7 @@ export default function Dial({ x, y, inner, band, small, progress }) {
   return (
     <svg className="dial" style={{ left: x - size / 2, top: y - size / 2 }} width={size} height={size} viewBox={`${-size / 2} ${-size / 2} ${size} ${size}`}>
       <defs><path id={id} d={arcText} /></defs>
-      <g className="arc"><g ref={turning} className="turning">
+      <g className="arc" ref={ring}><g ref={turning} className="turning">
         <circle r={inner} /><circle r={outer} />
         <path d={ticks} />
         {["Dark", "Light"].map((name, i) => (

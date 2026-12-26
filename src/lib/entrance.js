@@ -1,4 +1,4 @@
-// How the page arrives: the ring turns into place and the light comes up, then the words, then each part when it
+// How the page arrives: the small ring that turned while it loaded grows into the ring of the page, with the glass in it, then the words, then each part when it
 // comes into view. How bright a thing is follows Malus's law, as the light
 // through two polarisers does. For people who asked for less motion nothing turns: the light just comes up.
 const root = document.documentElement;
@@ -14,10 +14,23 @@ export async function ready() {
   if (document.visibilityState === "hidden") await new Promise((r) => { document.addEventListener("visibilitychange", r, { once: true }); });
 }
 
-export function begin() {
+/** The small ring as it is at this moment: where it is on the screen, how big, how far round and how bright. */
+export function smallRing() {
+  const ring = document.querySelector(".waiting svg");
+  if (!ring) return null;
+  const { left, top, width, height } = ring.getBoundingClientRect(); // it turns, but its middle stays
+  const css = getComputedStyle(ring);
+  const { a, b } = new DOMMatrix(css.transform);
+  return { x: left + width / 2, y: top + height / 2, radius: (parseFloat(css.width) * 56) / 116, turn: (Math.atan2(b, a) * 180) / Math.PI, shown: Number(getComputedStyle(ring.parentElement).opacity) };
+}
+
+export async function begin() {
+  // With less motion, or halfway down the page, there is nowhere to grow to: the small ring goes, and then the page comes.
+  const grow = !calm() && scrollY < innerHeight * 0.4;
+  if (!grow) { root.dataset.leaving = ""; await new Promise((r) => { setTimeout(r, 260); }); }
   root.dataset.stage = "in";
   try { sessionStorage.removeItem("again"); } catch { /* see first.js */ }
-  dispatchEvent(new Event("entrance"));
+  dispatchEvent(new CustomEvent("entrance", { detail: grow }));
   clearTimeout(begin.end);
   begin.end = setTimeout(() => { root.dataset.stage = "done"; }, 3200);
 }
