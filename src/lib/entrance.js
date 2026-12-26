@@ -24,10 +24,21 @@ export function smallRing() {
   return { x: left + width / 2, y: top + height / 2, radius: (parseFloat(css.width) * 56) / 116, turn: (Math.atan2(b, a) * 180) / Math.PI, shown: Number(getComputedStyle(ring.parentElement).opacity) };
 }
 
+/** A link to a part of the page is followed before the page has its final height, so it goes there again until it has, or until somebody moves. */
+function follow() {
+  const goal = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+  if (!goal || performance.getEntriesByType("navigation")[0]?.type !== "navigate") return;
+  const go = () => goal.scrollIntoView({ behavior: "instant" });
+  go();
+  const grows = new ResizeObserver(go);
+  grows.observe(document.querySelector("main"));
+  const stop = () => grows.disconnect();
+  for (const hand of ["wheel", "touchstart", "pointerdown", "keydown"]) addEventListener(hand, stop, { once: true, passive: true });
+  setTimeout(stop, 4000);
+}
+
 export async function begin() {
-  // A link to a part of the page was followed before that part existed.
-  const goal = location.hash.length > 1 && scrollY === 0 && document.getElementById(location.hash.slice(1));
-  if (goal) goal.scrollIntoView({ behavior: "instant" });
+  follow();
   // With less motion, or halfway down the page, there is nowhere to grow to: the small ring goes, and then the page comes.
   const grow = !calm() && scrollY < innerHeight * 0.4;
   if (!grow) { root.dataset.leaving = ""; await new Promise((r) => { setTimeout(r, 260); }); }
