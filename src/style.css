@@ -39,6 +39,7 @@ strong{font-weight:650}
 .acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px}
 
 /* The stage */
+.ruler{position:fixed;top:0;left:0;width:0;height:100vh;height:100svh;visibility:hidden;pointer-events:none}
 .hero{position:relative;min-height:100svh;padding:var(--panel-y,60vh) var(--m,20px) 56px}
 .stage{position:absolute;inset:0;overflow:clip}
 .stage canvas{position:absolute;inset:0 auto auto 0;width:100%;display:block}
@@ -64,7 +65,7 @@ nav a:last-child{margin-left:auto}
 .pull:active{cursor:grabbing}
 
 /* The words beside the glass */
-.panel{position:relative;max-width:var(--panel-w,560px)}
+.panel{position:relative;max-width:var(--panel-w,560px);overflow-wrap:anywhere}
 .panel>*+*{margin-top:18px}
 .panel h2{font-size:clamp(34px,3.3vw,50px);line-height:1.05;font-stretch:117%}
 .panel p{text-wrap:pretty}

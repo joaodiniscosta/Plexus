@@ -31,7 +31,10 @@ export function firstBreak(records) {
   return records.findIndex((r) => { const good = r.link === link(prev, r); prev = r.link; return !good; });
 }
 
-export function trialRegistry(storage = globalThis.localStorage) {
+// Where cookies are blocked, even asking for the storage fails.
+const here = () => { try { return globalThis.localStorage; } catch { return null; } };
+
+export function trialRegistry(storage = here()) {
   let records = null;
   try { records = JSON.parse(storage.getItem(KEY)); } catch { /* storage can be blocked */ }
   if (!Array.isArray(records) || !records.length) records = samples();

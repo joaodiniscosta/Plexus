@@ -104,3 +104,13 @@ test("the practice registry shows when a record was edited by hand", async () =>
   expect(firstBreak(records)).toBe(1);
   await expect(trialRegistry(storage).find(ofText("new"))).rejects.toMatchObject({ code: "tampered" });
 });
+
+test("the practice registry works where the browser blocks storage", async () => {
+  Object.defineProperty(globalThis, "localStorage", { configurable: true, get() { throw new Error("blocked"); } });
+  try {
+    const registry = trialRegistry();
+    expect((await registry.find(ofText(SAMPLE)))[0].note).toBe("Rental agreement");
+    await registry.register(ofText("new"), "New");
+    expect((await registry.latest(1))[0].note).toBe("New");
+  } finally { delete globalThis.localStorage; }
+});

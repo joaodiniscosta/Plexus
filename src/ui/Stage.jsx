@@ -3,6 +3,7 @@ import { calm as still, clamp as part, malus, settle, smallRing } from "../lib/e
 import { light } from "../lib/light";
 import { REST, plateSvg } from "../lib/plate";
 import { DONE, createScope } from "../lib/scope";
+import { screenHeight, watchScreen } from "../lib/screen";
 import { SHAPES, wordPath } from "../lib/word";
 import Dial from "./Dial.jsx";
 
@@ -51,7 +52,7 @@ export default function Stage({ sheet, over, same, sealed, progress }) {
   useLayoutEffect(() => {
     const el = root.current;
     const measure = () => {
-      const next = plan(el.clientWidth, innerHeight);
+      const next = plan(Math.max(240, el.clientWidth), screenHeight());
       live.current.plan = next;
       const s = el.parentElement.style;
       s.setProperty("--panel-y", `${next.panelY}px`); s.setProperty("--panel-w", `${next.panelW}px`); s.setProperty("--m", `${next.M}px`);
@@ -62,8 +63,8 @@ export default function Stage({ sheet, over, same, sealed, progress }) {
     measure();
     const size = new ResizeObserver(measure);
     size.observe(el);
-    addEventListener("orientationchange", measure);
-    return () => { size.disconnect(); removeEventListener("orientationchange", measure); };
+    const stop = watchScreen(measure);
+    return () => { size.disconnect(); stop(); };
   }, []);
 
   // The way in: the small ring grows and travels until it is the dial. The glass is drawn inside it, wherever it is.

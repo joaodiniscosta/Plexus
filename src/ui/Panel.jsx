@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useLayoutEffect, useRef } from "react";
 import { digitsOf, toHex } from "../lib/glass";
 import { issuerOf, momentOf, noteSize, sizeOf, troubleOf } from "../lib/words";
 
@@ -22,6 +22,11 @@ export default function Panel({ view, names, trial, registry, onText, onUseText,
   const title = useRef(null);
   const noteId = useId();
   const first = useRef(true);
+  const start = useRef(step);
+  useLayoutEffect(() => { // somebody was quicker than the way in: what they asked for doesn't wait for it
+    const { dataset } = document.documentElement;
+    if (step !== start.current && dataset.stage) dataset.stage = "done";
+  }, [step]);
   useEffect(() => { // moves the reader to the new message, not just the eye
     if (first.current) { first.current = false; return; }
     if (step !== "idle" && step !== "reading") title.current?.focus({ preventScroll: true });

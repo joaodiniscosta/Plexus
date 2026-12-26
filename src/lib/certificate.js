@@ -41,7 +41,7 @@ ${font ? `@font-face{font-family:Anybody;src:url(${font}) format("woff2");font-w
 body{margin:0;background:#fff;color:#000;font:16px/1.5 Anybody,"Eurostile","Segoe UI",system-ui,sans-serif}
 main{max-width:760px;margin:40px auto;padding:0 28px;box-sizing:border-box}
 .disc{width:min(340px,80vw);margin:0 0 36px -6px}.disc svg{display:block;width:100%}
-h1{font-size:42px;line-height:1.05;font-weight:280;font-stretch:140%;margin:0 0 28px}h2{font-size:20px;font-weight:600;margin:36px 0 10px}
+h1{font-size:clamp(26px,8.4vw,42px);line-height:1.05;font-weight:280;font-stretch:140%;margin:0 0 28px}h2{font-size:20px;font-weight:600;margin:36px 0 10px}
 dl{display:grid;grid-template-columns:190px minmax(0,1fr);gap:0 20px;margin:0}dt,dd{padding:10px 0;border-top:1px solid #0003}dt{font-weight:600}dd{margin:0;overflow-wrap:anywhere}
 ol{margin:0;padding-left:22px}li{margin-bottom:8px;overflow-wrap:anywhere}.trial{font-weight:600;border:2px solid;border-radius:12px;padding:10px 16px;margin:0 0 24px}
 @media(max-width:560px){dl{grid-template-columns:1fr}dt{padding-bottom:0}dd{border:0;padding-top:2px}}

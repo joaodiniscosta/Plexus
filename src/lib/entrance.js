@@ -25,6 +25,9 @@ export function smallRing() {
 }
 
 export async function begin() {
+  // A link to a part of the page was followed before that part existed.
+  const goal = location.hash.length > 1 && scrollY === 0 && document.getElementById(location.hash.slice(1));
+  if (goal) goal.scrollIntoView({ behavior: "instant" });
   // With less motion, or halfway down the page, there is nowhere to grow to: the small ring goes, and then the page comes.
   const grow = !calm() && scrollY < innerHeight * 0.4;
   if (!grow) { root.dataset.leaving = ""; await new Promise((r) => { setTimeout(r, 260); }); }
