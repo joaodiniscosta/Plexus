@@ -23,7 +23,7 @@
   "devDependencies": {
     "@foundry-rs/anvil": "^1.7.1",
     "@vitejs/plugin-react": "^6.4.0",
-    "solc": "0.8.39",
+    "solc": "0.9.0",
     "vite": "^8.4.5",
     "vitest": "^5.1.2"
   },
