@@ -122,6 +122,7 @@ span.plate svg{display:block}
 .code td b{font-weight:560;font-size:19px;vertical-align:middle}
 .code td.is-here{border-radius:12px}
 footer{padding-block:28px 40px;color:var(--hush);font-size:15px}
+footer .plain{min-height:44px;font-size:15px}
 
 /* The certificate */
 dialog{border:1.5px solid var(--ink);border-radius:34px;corner-shape:squircle;padding:0;margin:auto;color:var(--ink);background:var(--ground);max-width:min(1080px,100vw - 32px);width:100%;max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain}
@@ -151,5 +152,5 @@ dialog::backdrop{background:var(--ground);opacity:.82}
   .code td{padding:6px 3px}.code td svg{width:26px;height:26px;margin-right:5px}.code th{font-size:15px;font-stretch:85%}
   .acts .key{flex:1 0 auto}
 }
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.key:not(:disabled):hover{animation:none}}
+[data-calm]{scroll-behavior:auto}[data-calm] .key:not(:disabled):hover{animation:none}
 @media(forced-colors:active){.key{border:1px solid}}

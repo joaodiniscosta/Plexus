@@ -36,12 +36,10 @@ html[data-leaving] .waiting{opacity:0;transition:opacity .24s}
 .row .is-clear span{display:block;width:var(--disc);height:var(--disc);border:1.5px solid var(--line);border-radius:50%;animation:grow 1.4s var(--malus) infinite alternate}
 
 /* Less motion: nothing turns or grows. The small ring goes out, and then the light of the page comes up. */
-@media(prefers-reduced-motion:reduce){
-.waiting svg{animation:grow 1.2s var(--malus) infinite alternate}
-[data-stage=in] .dial .arc{animation:lit 1.4s var(--malus) backwards}
-[data-stage=in] nav{animation-delay:.35s}
-[data-stage=in] .dial .index{animation-delay:.1s}
-[data-stage=in] .panel>*{animation-delay:calc(.6s + var(--n,0)*.08s)}
-[data-stage=in] :is(.flat-word,.flat-disc){animation-delay:0s}
-.specimen-disc.is-in>svg{animation:none}
-}
+[data-calm] .waiting svg{animation:grow 1.2s var(--malus) infinite alternate}
+[data-calm][data-stage=in] .dial .arc{animation:lit 1.4s var(--malus) backwards}
+[data-calm][data-stage=in] nav{animation-delay:.35s}
+[data-calm][data-stage=in] .dial .index{animation-delay:.1s}
+[data-calm][data-stage=in] .panel>*{animation-delay:calc(.6s + var(--n,0)*.08s)}
+[data-calm][data-stage=in] :is(.flat-word,.flat-disc){animation-delay:0s}
+[data-calm] .specimen-disc.is-in>svg{animation:none}

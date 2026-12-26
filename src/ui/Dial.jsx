@@ -1,8 +1,8 @@
 import { useEffect, useId, useRef, useSyncExternalStore } from "react";
+import { calm } from "../lib/calm";
 import { light } from "../lib/light";
 
 const DEG = 180 / Math.PI;
-const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 export const useDark = () => useSyncExternalStore(light.watch, () => light.dark);
 
 /** The ring round the disc is the second polariser. Turn it and the page goes from black to white. */

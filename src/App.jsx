@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useReducer, useRef, useState } from "react";
 import { configured, openRegistry } from "./chain/index";
 import { SAMPLE } from "./chain/trial";
+import { asksCalm, calm, setCalm } from "./lib/calm";
 import { toHex } from "./lib/glass";
 import { begin as enter, ready, watch } from "./lib/entrance";
 import { ofFile, ofText } from "./lib/fingerprint";
@@ -18,7 +19,7 @@ const merge = (state, change) => ({ ...state, ...change });
 
 let sheets = 0;
 const newSheet = (how, bytes) => ({ id: ++sheets, how, bytes }); // what the laser does next
-const written = () => new Promise((r) => { setTimeout(r, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1450); });
+const written = () => new Promise((r) => { setTimeout(r, calm() ? 0 : 1450); });
 
 export default function App() {
   const [view, set] = useReducer(merge, START);
@@ -180,6 +181,7 @@ export default function App() {
       </main>
       <footer className="wrap">
         <p>Plexus, by João Dinis Costa. {info.address ? <>Registry <span className="hex">{info.address}</span> on {info.name}.</> : "Running with a practice registry."}</p>
+        {asksCalm() && <button type="button" className="plain" onClick={() => setCalm(!calm())}>{calm() ? "Show all the motion" : "Less motion"}</button>}
       </footer>
       {dropping && <div className="dropping" aria-hidden="true"><p>Let go to write it</p></div>}
       {certificate && <Certificate what={certificate} onClose={() => setCertificate(null)} />}

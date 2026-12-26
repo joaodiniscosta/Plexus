@@ -1,16 +1,25 @@
 // How the page arrives: the small ring that turned while it loaded grows into the ring of the page, with the glass in it, then the words, then each part when it
 // comes into view. How bright a thing is follows Malus's law, as the light
 // through two polarisers does. For people who asked for less motion nothing turns: the light just comes up.
+import { calm } from "./calm";
+
 const root = document.documentElement;
 const BLOCKS = ".rack-head>*,.row,.rack .facts>*,.reading-words>*,.specimen-disc,.says,.digits,.code";
-export const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 export const clamp = (v) => Math.min(1, Math.max(0, v));
 export const malus = (k) => Math.sin((clamp(k) * Math.PI) / 2) ** 2;
 export const settle = (k) => 1 - (1 - clamp(k)) ** 3;
 
+/** On a computer everything is here at once, and the small ring would be gone before anybody saw it. */
+function ringSeen() {
+  const turning = document.querySelector(".waiting svg")?.getAnimations?.()[0];
+  if (!turning || calm() || !matchMedia("(pointer:fine)").matches) return null;
+  return new Promise((r) => { setTimeout(r, Math.max(0, 900 - (turning.currentTime || 0))); });
+}
+
 /** Waits for the letters, but never for long, and for somebody to be looking: a tab opened behind others waits. */
 export async function ready() {
   await Promise.race([Promise.all([400, 260].map((w) => document.fonts.load(`${w} 40px Anybody`).catch(() => {}))), new Promise((r) => { setTimeout(r, 900); })]);
+  await ringSeen();
   if (document.visibilityState === "hidden") await new Promise((r) => { document.addEventListener("visibilitychange", r, { once: true }); });
 }
 

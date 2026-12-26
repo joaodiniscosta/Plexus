@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { calm as still, clamp as part, malus, settle, smallRing } from "../lib/entrance";
+import { calm as still } from "../lib/calm";
+import { clamp as part, malus, settle, smallRing } from "../lib/entrance";
 import { light } from "../lib/light";
 import { REST, plateSvg } from "../lib/plate";
 import { DONE, createScope } from "../lib/scope";

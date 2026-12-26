@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { calm } from "../lib/calm";
 import { toHex } from "../lib/glass";
 import { dayOf, issuerOf, momentOf, troubleOf } from "../lib/words";
 import Plate from "./Plate.jsx";
@@ -46,8 +47,7 @@ export default function Rack({ rack, names, info, trial, onCompare, onCertificat
 
   const goTo = (i) => {
     const el = row.current;
-    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    el.scrollTo({ left: i * el.children[0].offsetWidth, behavior: still ? "auto" : "smooth" });
+    el.scrollTo({ left: i * el.children[0].offsetWidth, behavior: calm() ? "auto" : "smooth" });
   };
   const nameOf = (r) => r.note || names[toHex(r.hash)] || "No note";
   const r = list[here];

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { calm, malus, onArrive, settle } from "../lib/entrance";
+import { calm } from "../lib/calm";
+import { malus, onArrive, settle } from "../lib/entrance";
 import { drawPlate, plateSvg } from "../lib/plate";
 import { useDark } from "./Dial.jsx";
 
