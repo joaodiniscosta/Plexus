@@ -71,3 +71,5 @@ Every push to `main` is tested and published to GitHub Pages, once Settings, Pag
 | `src/ui/` | The stage, the ring, the registered discs, the certificate |
 
 Built with React, Vite and ethers. Type: Anybody by Etcetera Type Company, under the SIL Open Font License (`src/fonts/OFL.txt`).
+
+© João Dinis Costa. All rights reserved: the code is here to be read, not to be reused. See [LICENSE](LICENSE).

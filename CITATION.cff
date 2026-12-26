@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: If you use or write about this work, please cite it like this.
+type: software
+title: "Plexus"
+abstract: "Registers the fingerprint of a file on a blockchain and draws it as a mark."
+authors:
+  - given-names: João
+    family-names: Dinis Costa
+    website: https://joaodiniscosta.github.io/portfolio/
+repository-code: https://github.com/joaodiniscosta/Plexus
+version: 1.0.0

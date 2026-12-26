@@ -1,6 +1,7 @@
 {
   "name": "plexus",
   "version": "1.0.0",
+  "license": "UNLICENSED",
   "private": true,
   "type": "module",
   "description": "Writes the fingerprint of a file in glass, and registers it on a blockchain.",
