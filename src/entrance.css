@@ -1,4 +1,4 @@
-/* How the page arrives. Nothing here runs with reduced motion, and nothing stays afterwards. --malus is sin², the law of light through two polarisers. */
+/* How the page arrives. Nothing stays afterwards. --malus is sin², the law of light through two polarisers. */
 :root{--malus:linear(0,.024 10%,.095 20%,.206 30%,.345 40%,.5 50%,.655 60%,.794 70%,.905 80%,.976 90%,1);--settle:cubic-bezier(.16,.8,.24,1)}
 html:not([data-stage]) #root{visibility:hidden}
 html:not([data-js]) .waiting{display:none}
@@ -28,4 +28,10 @@ html[data-stage] .waiting{opacity:0;visibility:hidden}
 /* The rack, before the registry has answered: glass with nothing written on it. */
 .row .is-clear{mix-blend-mode:normal}
 .row .is-clear span{display:block;width:var(--disc);height:var(--disc);border:1.5px solid var(--line);border-radius:50%;animation:grow 1.4s var(--malus) infinite alternate}
-@media(prefers-reduced-motion:reduce){.waiting,.waiting *,.row .is-clear span,[data-stage] nav,[data-stage] .dial *,[data-stage] .panel>*{animation:none!important}}
+
+/* Less motion: nothing turns. The light still comes up. */
+@media(prefers-reduced-motion:reduce){
+.waiting g{animation:grow 1.2s var(--malus) infinite alternate}
+[data-stage=in] .dial .arc{animation:lit 1.4s var(--malus) backwards}
+.specimen-disc.is-in>svg{animation:none}
+}

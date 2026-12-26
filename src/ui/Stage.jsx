@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { animated, malus, settle } from "../lib/entrance";
+import { calm as still, malus, settle } from "../lib/entrance";
 import { light } from "../lib/light";
 import { REST, plateSvg } from "../lib/plate";
 import { DONE, createScope } from "../lib/scope";
@@ -70,10 +70,10 @@ export default function Stage({ sheet, over, same, sealed, progress }) {
     let scope = null;
     try { scope = createScope(el); } catch (error) { console.error(error); }
     if (!scope) { setFlat(true); return undefined; }
-    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const calm = still();
     let frame = 0, shown = true, touched = performance.now(), last = 0, scale = 0, slow = 0, counted = 0, fewer = false;
     let drift = REST, tilt = [0.09, -0.07], lean = [0.09, -0.07], word = calm ? 1 : 0;
-    let begun = !animated() || !!document.documentElement.dataset.stage, intro = begun ? 1 : 0, came = 0;
+    let begun = !!document.documentElement.dataset.stage, intro = begun ? 1 : 0, came = 0;
     let sheetId = 0, wrote = null, second = null, seal = null, sealId = 0;
     const drag = { on: false, x: 0, y: 0, vx: 0, vy: 0 };
 
@@ -158,7 +158,7 @@ export default function Stage({ sheet, over, same, sealed, progress }) {
       const glass = { tiltX: lean[0], tiltY: lean[1] };
       const discs = [{ ...glass, progress: far, laser }];
       let film = ease(word), ahead = 0;
-      if (intro < 1) { ahead = -150 * (1 - settle(intro)); film = 1; el.style.opacity = malus(intro * 1.7); } else if (el.style.opacity) el.style.opacity = "";
+      if (intro < 1) { ahead = (calm ? 0 : -150) * (1 - settle(intro)); film = 1; el.style.opacity = malus(intro * 1.7); } else if (el.style.opacity) el.style.opacity = "";
       if (second) discs.push({ ...glass, sign: -1, x: second.at + drag.x, y: drag.y });
       scope.draw({
         x: x * scale, y: y * scale, radius: radius * scale, polariser: (drift + ahead) * RAD, analyser: (drift + ahead + light.angle) * RAD,

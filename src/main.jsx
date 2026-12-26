@@ -9,4 +9,5 @@ import "./entrance.css";
 const spectrum = Array.from({ length: 25 }, (_, i) => toCss(colourOf([[45, 750 + i * 14]])));
 document.documentElement.style.setProperty("--spectrum", `linear-gradient(90deg in oklab, ${spectrum.join(",")})`);
 
-createRoot(document.getElementById("root")).render(<StrictMode><App /></StrictMode>);
+// Not while the page is about to be asked for again (see first.js).
+if (!("again" in document.documentElement.dataset)) createRoot(document.getElementById("root")).render(<StrictMode><App /></StrictMode>);

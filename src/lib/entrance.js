@@ -1,19 +1,22 @@
 // How the page arrives: the ring turns into place and the light comes up, then the words, then each part when it
 // comes into view. How bright a thing is follows Malus's law, as the light
-// through two polarisers does.
+// through two polarisers does. For people who asked for less motion nothing turns: the light just comes up.
 const root = document.documentElement;
 const BLOCKS = ".rack-head>*,.row,.rack .facts>*,.reading-words>*,.specimen-disc,.says,.digits,.code";
-/** Nothing is animated for people who asked for less motion. */
-export const animated = () => !matchMedia("(prefers-reduced-motion: reduce)").matches;
+export const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 export const clamp = (v) => Math.min(1, Math.max(0, v));
 export const malus = (k) => Math.sin((clamp(k) * Math.PI) / 2) ** 2;
 export const settle = (k) => 1 - (1 - clamp(k)) ** 3;
 
-/** Waits for the letters, but never for long. */
-export const ready = () => Promise.race([Promise.all([400, 260].map((w) => document.fonts.load(`${w} 40px Anybody`).catch(() => {}))), new Promise((r) => { setTimeout(r, 900); })]);
+/** Waits for the letters, but never for long, and for somebody to be looking: a tab opened behind others waits. */
+export async function ready() {
+  await Promise.race([Promise.all([400, 260].map((w) => document.fonts.load(`${w} 40px Anybody`).catch(() => {}))), new Promise((r) => { setTimeout(r, 900); })]);
+  if (document.visibilityState === "hidden") await new Promise((r) => { document.addEventListener("visibilitychange", r, { once: true }); });
+}
 
 export function begin() {
   root.dataset.stage = "in";
+  try { sessionStorage.removeItem("again"); } catch { /* see first.js */ }
   dispatchEvent(new Event("entrance"));
   clearTimeout(begin.end);
   begin.end = setTimeout(() => { root.dataset.stage = "done"; }, 3200);
@@ -25,7 +28,7 @@ export function onArrive(el, long, draw) {
   const own = Number(el.dataset.wait || 0);
   // It may have come into view a moment before there was anything to draw.
   const late = here && Number(here.dataset.here) + own + long > performance.now();
-  if (!animated() || !el.closest("main") || (here && !late)) { draw(1); return () => {}; }
+  if (!el.closest("main") || (here && !late)) { draw(1); return () => {}; }
   let frame = 0;
   const go = ({ detail: wait }) => {
     if (wait < 0) { draw(1); return; }
@@ -40,7 +43,6 @@ export function onArrive(el, long, draw) {
 
 /** Holds each part back until it comes into view. Parts can be added later, so it keeps looking. */
 export function watch(scope) {
-  if (!animated()) return () => {};
   const known = new WeakSet();
   const arrive = (el, order, still) => {
     seen.unobserve(el);
