@@ -366,13 +366,14 @@ export default function Stage({ sheet, over, same, sealed, progress }) {
       touched = performance.now();
       if (shown) next();
     };
-    live.current.resize = () => {
+    const shared = live.current;
+    shared.resize = () => {
       scale = 0;
       resize();
       wake();
     };
-    live.current.wake = wake;
-    live.current.drag = drag;
+    shared.wake = wake;
+    shared.drag = drag;
     const enter = () => {
       begun = true;
       intro = 0;
@@ -416,7 +417,7 @@ export default function Stage({ sheet, over, same, sealed, progress }) {
       el.removeEventListener("webglcontextlost", lost);
       host.removeEventListener("pointermove", move);
       host.removeEventListener("pointerleave", leave);
-      live.current.wake = live.current.resize = null;
+      shared.wake = shared.resize = null;
     };
   }, []);
 

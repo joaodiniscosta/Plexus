@@ -255,13 +255,13 @@ export function createScope(canvas) {
     gl.uniform1i(at(name), i);
     return t;
   });
-  const use = (i) => {
+  const pickTexture = (i) => {
     gl.activeTexture(gl.TEXTURE0 + i);
     gl.bindTexture(gl.TEXTURE_2D, textures[i]);
   };
   const fields = [BLANK, BLANK, BLANK, BLANK];
   const upload = (i) => {
-    use(i);
+    pickTexture(i);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, FIELD, FIELD, 0, gl.RGBA, gl.FLOAT, fields[i]);
   };
   fields.forEach((_, i) => upload(i));
@@ -289,7 +289,7 @@ export function createScope(canvas) {
     },
     /** A canvas with the word, and the box it goes in. */
     letter(image, [x, y, w, h]) {
-      use(4);
+      pickTexture(4);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
       lettered = 1;
       gl.uniform4f(u.wordAt, x, canvas.height - y - h, w, h);

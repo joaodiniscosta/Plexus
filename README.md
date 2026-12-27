@@ -29,8 +29,11 @@ The colours aren't picked from a palette. They're worked out from 13 wavelengths
 
 ```bash
 npm install
-npm run dev      # with a practice registry, kept in the browser
-npm test         # the encoding, and the contract on a real local chain
+npm run dev            # with a practice registry, kept in the browser
+npm run lint           # ESLint and Prettier
+npm test               # the encoding, and the contract on a real local chain
+npm run build          # production build in ./dist
+npm run test:browser   # the built app in a computer's browser and an iPhone's, with accessibility checks
 ```
 
 ### With a local blockchain
@@ -49,7 +52,7 @@ RPC_URL=https://... PRIVATE_KEY=0x... npm run deploy
 
 Use a key that holds nothing but test funds, and don't save it in a file. The command prints the three settings the app needs. Put them in `.env.local`, or in the repository under Settings, Secrets and variables, Actions, Variables. Reading needs no wallet. Registering uses the wallet in the browser.
 
-Every push to `main` is tested and published to GitHub Pages, once Settings, Pages has *GitHub Actions* as its source.
+Every push to `main` goes through the lint and all the tests, and is published to GitHub Pages if they pass. Settings, Pages needs _GitHub Actions_ as its source.
 
 ## Decisions worth knowing
 
@@ -60,15 +63,15 @@ Every push to `main` is tested and published to GitHub Pages, once Settings, Pag
 
 ## Where things are
 
-| Path | What it holds |
-| --- | --- |
-| `contracts/PlexusRegistry.sol` | The registry. Run `npm run compile` after changing it |
-| `src/lib/glass.js` | From fingerprint to marks, and back |
-| `src/lib/optics.js` | What polarised light does on its way through |
-| `src/lib/scope.js` | The discs and the word, in WebGL |
-| `src/lib/light.js` | The angle of the ring, which the whole page follows |
-| `src/chain/` | The registry on a network, and the practice one |
-| `src/ui/` | The stage, the ring, the registered discs, the certificate |
+| Path                           | What it holds                                              |
+| ------------------------------ | ---------------------------------------------------------- |
+| `contracts/PlexusRegistry.sol` | The registry. Run `npm run compile` after changing it      |
+| `src/lib/glass.js`             | From fingerprint to marks, and back                        |
+| `src/lib/optics.js`            | What polarised light does on its way through               |
+| `src/lib/scope.js`             | The discs and the word, in WebGL                           |
+| `src/lib/light.js`             | The angle of the ring, which the whole page follows        |
+| `src/chain/`                   | The registry on a network, and the practice one            |
+| `src/ui/`                      | The stage, the ring, the registered discs, the certificate |
 
 Built with React, Vite and ethers. Type: Anybody by Etcetera Type Company, under the SIL Open Font License (`src/fonts/OFL.txt`).
 

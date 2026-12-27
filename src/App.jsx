@@ -138,6 +138,16 @@ export default function App() {
     return turn.current.signal;
   }, []);
 
+  const restart = useCallback(
+    (change = {}) => {
+      begin();
+      const next = { ...START, text, hash: ofText(text), ...change };
+      set(next);
+      setSheet(newSheet("swap", next.hash));
+    },
+    [begin, text],
+  );
+
   const check = useCallback(
     async (f) => {
       if (!registry) return;
@@ -163,7 +173,7 @@ export default function App() {
         restart();
       }
     },
-    [begin, look, registry, view.against, view.step],
+    [begin, look, registry, restart, view.against, view.step],
   );
 
   async function register() {
@@ -197,13 +207,6 @@ export default function App() {
       return;
     }
     look(view.hash, view.file, view.against, begin());
-  }
-
-  function restart(change = {}) {
-    begin();
-    const next = { ...START, text: view.text, hash: ofText(view.text), ...change };
-    set(next);
-    setSheet(newSheet("swap", next.hash));
   }
 
   // Drop a file anywhere.
