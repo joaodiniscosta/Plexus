@@ -15,5 +15,10 @@ export async function openRegistry() {
   if (!configured) return trialRegistry();
   const { chainRegistry } = await import("./onchain");
   const chainId = Number(env.VITE_CHAIN_ID);
-  return chainRegistry({ rpc: env.VITE_RPC_URL, chainId, address: env.VITE_REGISTRY, ...(NETWORKS[chainId] || { name: `Chain ${chainId}` }) });
+  return chainRegistry({
+    rpc: env.VITE_RPC_URL,
+    chainId,
+    address: env.VITE_REGISTRY,
+    ...(NETWORKS[chainId] || { name: `Chain ${chainId}` }),
+  });
 }

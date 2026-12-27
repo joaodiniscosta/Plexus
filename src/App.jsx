@@ -13,13 +13,34 @@ import Reading from "./ui/Reading.jsx";
 import Stage from "./ui/Stage.jsx";
 
 const NAMES = "plexus-names"; // names of files registered here; they never go on the chain
-const readNames = () => { try { return JSON.parse(localStorage.getItem(NAMES)) || {}; } catch { return {}; } };
-const START = { step: "idle", text: SAMPLE, hash: ofText(SAMPLE), textRecord: null, file: null, records: null, against: null, error: null, note: "", fresh: false, progress: 0 };
+const readNames = () => {
+  try {
+    return JSON.parse(localStorage.getItem(NAMES)) || {};
+  } catch {
+    return {};
+  }
+};
+const START = {
+  step: "idle",
+  text: SAMPLE,
+  hash: ofText(SAMPLE),
+  textRecord: null,
+  file: null,
+  records: null,
+  against: null,
+  error: null,
+  note: "",
+  fresh: false,
+  progress: 0,
+};
 const merge = (state, change) => ({ ...state, ...change });
 
 let sheets = 0;
 const newSheet = (how, bytes) => ({ id: ++sheets, how, bytes }); // what the laser does next
-const written = () => new Promise((r) => { setTimeout(r, calm() ? 0 : 1450); });
+const written = () =>
+  new Promise((r) => {
+    setTimeout(r, calm() ? 0 : 1450);
+  });
 
 export default function App() {
   const [view, set] = useReducer(merge, START);
@@ -34,50 +55,81 @@ export default function App() {
 
   const stock = useCallback((r) => {
     setRack((s) => ({ ...s, error: null }));
-    return r.latest(12).then((list) => setRack({ list, error: null }), (error) => { console.error(error); setRack({ list: null, error }); });
+    return r.latest(12).then(
+      (list) => setRack({ list, error: null }),
+      (error) => {
+        console.error(error);
+        setRack({ list: null, error });
+      },
+    );
   }, []);
 
   useEffect(() => {
     let r;
-    openRegistry().then((opened) => { r = opened; setRegistry(opened); stock(opened); });
+    openRegistry().then((opened) => {
+      r = opened;
+      setRegistry(opened);
+      stock(opened);
+    });
     return () => r?.destroy?.();
   }, [stock]);
 
   useLayoutEffect(() => {
     let left = false;
     const stop = watch(document);
-    ready().then(() => { if (!left) enter(); });
-    const later = setTimeout(() => { try { warm(); } catch (error) { console.error(error); } }, 3400); // once the way in is over
-    return () => { left = true; clearTimeout(later); stop(); };
+    ready().then(() => {
+      if (!left) enter();
+    });
+    const later = setTimeout(() => {
+      try {
+        warm();
+      } catch (error) {
+        console.error(error);
+      }
+    }, 3400); // once the way in is over
+    return () => {
+      left = true;
+      clearTimeout(later);
+      stop();
+    };
   }, []);
 
   // The practice registry answers at once, so the text you type is checked as you go.
   const { text, step } = view;
   useEffect(() => {
     if (!registry || registry.kind !== "trial" || step !== "idle") return;
-    registry.find(ofText(text)).then(([r]) => set({ textRecord: r || null }), () => {});
+    registry.find(ofText(text)).then(
+      ([r]) => set({ textRecord: r || null }),
+      () => {},
+    );
   }, [registry, text, step]);
 
-  const look = useCallback(async (hash, file, against, signal) => {
-    set({ step: "looking", hash, file, records: null, error: null, fresh: false });
-    const done = written(); // the verdict waits for the laser
-    try {
-      const records = await registry.find(hash);
-      await done;
-      if (signal.aborted) return;
-      if (records.length) { set({ step: "found", records, against: null }); return; }
-      // The same name with another disc is the likeliest sign of a changed file.
-      let other = against;
-      if (!other && file) {
-        const old = Object.keys(names).find((hex) => names[hex] === file.name && hex !== toHex(hash));
-        if (old) [other] = await registry.find(old.match(/../g).map((h) => parseInt(h, 16)));
+  const look = useCallback(
+    async (hash, file, against, signal) => {
+      set({ step: "looking", hash, file, records: null, error: null, fresh: false });
+      const done = written(); // the verdict waits for the laser
+      try {
+        const records = await registry.find(hash);
+        await done;
+        if (signal.aborted) return;
+        if (records.length) {
+          set({ step: "found", records, against: null });
+          return;
+        }
+        // The same name with another disc is the likeliest sign of a changed file.
+        let other = against;
+        if (!other && file) {
+          const old = Object.keys(names).find((hex) => names[hex] === file.name && hex !== toHex(hash));
+          if (old) [other] = await registry.find(old.match(/../g).map((h) => parseInt(h, 16)));
+        }
+        if (!signal.aborted) set({ step: "missing", against: other || null });
+      } catch (error) {
+        console.error(error);
+        if (!signal.aborted) set({ step: "trouble", error, after: "look" });
       }
-      if (!signal.aborted) set({ step: "missing", against: other || null });
-    } catch (error) {
-      console.error(error);
-      if (!signal.aborted) set({ step: "trouble", error, after: "look" });
-    }
-  }, [names, registry]);
+    },
+    [names, registry],
+  );
 
   const begin = useCallback(() => {
     turn.current?.abort();
@@ -86,24 +138,33 @@ export default function App() {
     return turn.current.signal;
   }, []);
 
-  const check = useCallback(async (f) => {
-    if (!registry) return;
-    const signal = begin();
-    const file = { name: f.name, size: f.size };
-    const against = view.step === "idle" ? view.against : null; // a comparison is for one file only
-    set({ step: "reading", file, progress: 0, note: "", fresh: false });
-    setSheet(newSheet("swap", null)); // clear glass
-    try {
-      const hash = await ofFile(f, (progress) => { if (!signal.aborted) set({ progress }); }, signal);
-      if (signal.aborted) return;
-      setSheet(newSheet("write", hash));
-      await look(hash, file, against, signal);
-    } catch (error) {
-      if (signal.aborted) return;
-      console.error(error);
-      restart();
-    }
-  }, [begin, look, registry, view.against, view.step]);
+  const check = useCallback(
+    async (f) => {
+      if (!registry) return;
+      const signal = begin();
+      const file = { name: f.name, size: f.size };
+      const against = view.step === "idle" ? view.against : null; // a comparison is for one file only
+      set({ step: "reading", file, progress: 0, note: "", fresh: false });
+      setSheet(newSheet("swap", null)); // clear glass
+      try {
+        const hash = await ofFile(
+          f,
+          (progress) => {
+            if (!signal.aborted) set({ progress });
+          },
+          signal,
+        );
+        if (signal.aborted) return;
+        setSheet(newSheet("write", hash));
+        await look(hash, file, against, signal);
+      } catch (error) {
+        if (signal.aborted) return;
+        console.error(error);
+        restart();
+      }
+    },
+    [begin, look, registry, view.against, view.step],
+  );
 
   async function register() {
     const signal = turn.current?.signal || begin();
@@ -113,10 +174,17 @@ export default function App() {
       if (view.file) {
         const next = Object.fromEntries([...Object.entries(names).slice(-60), [toHex(view.hash), view.file.name]]);
         setNames(next);
-        try { localStorage.setItem(NAMES, JSON.stringify(next)); } catch { /* only a convenience */ }
+        try {
+          localStorage.setItem(NAMES, JSON.stringify(next));
+        } catch {
+          /* only a convenience */
+        }
       }
       stock(registry);
-      if (!signal.aborted) { set({ step: "found", records: [record], fresh: true, against: null }); scrollTo({ top: 0 }); }
+      if (!signal.aborted) {
+        set({ step: "found", records: [record], fresh: true, against: null });
+        scrollTo({ top: 0 });
+      }
     } catch (error) {
       console.error(error);
       if (!signal.aborted) set({ step: "trouble", error, after: "register" });
@@ -124,7 +192,10 @@ export default function App() {
   }
 
   function retry() {
-    if (view.after === "register" && view.error.code !== "already") { set({ step: "missing", error: null }); return; }
+    if (view.after === "register" && view.error.code !== "already") {
+      set({ step: "missing", error: null });
+      return;
+    }
     look(view.hash, view.file, view.against, begin());
   }
 
@@ -139,12 +210,38 @@ export default function App() {
   useEffect(() => {
     const holds = (e) => [...(e.dataTransfer?.types || [])].includes("Files");
     let depth = 0;
-    const enter = (e) => { if (holds(e)) { depth += 1; setDropping(true); } };
-    const leave = (e) => { if (holds(e) && --depth <= 0) { depth = 0; setDropping(false); } };
-    const over = (e) => { if (holds(e)) e.preventDefault(); };
-    const drop = (e) => { if (!holds(e)) return; e.preventDefault(); depth = 0; setDropping(false); if (e.dataTransfer.files[0]) check(e.dataTransfer.files[0]); };
-    addEventListener("dragenter", enter); addEventListener("dragleave", leave); addEventListener("dragover", over); addEventListener("drop", drop);
-    return () => { removeEventListener("dragenter", enter); removeEventListener("dragleave", leave); removeEventListener("dragover", over); removeEventListener("drop", drop); };
+    const enter = (e) => {
+      if (holds(e)) {
+        depth += 1;
+        setDropping(true);
+      }
+    };
+    const leave = (e) => {
+      if (holds(e) && --depth <= 0) {
+        depth = 0;
+        setDropping(false);
+      }
+    };
+    const over = (e) => {
+      if (holds(e)) e.preventDefault();
+    };
+    const drop = (e) => {
+      if (!holds(e)) return;
+      e.preventDefault();
+      depth = 0;
+      setDropping(false);
+      if (e.dataTransfer.files[0]) check(e.dataTransfer.files[0]);
+    };
+    addEventListener("dragenter", enter);
+    addEventListener("dragleave", leave);
+    addEventListener("dragover", over);
+    addEventListener("drop", drop);
+    return () => {
+      removeEventListener("dragenter", enter);
+      removeEventListener("dragleave", leave);
+      removeEventListener("dragover", over);
+      removeEventListener("drop", drop);
+    };
   }, [check]);
 
   const info = registry?.info || {};
@@ -152,38 +249,91 @@ export default function App() {
 
   // The registered disc is laid over yours when there is one to compare with.
   const same = step === "found" && !view.fresh;
-  const over = same ? view.records[0].hash : (step === "missing" || step === "registering") && view.against ? view.against.hash : null;
+  const over = same
+    ? view.records[0].hash
+    : (step === "missing" || step === "registering") && view.against
+      ? view.against.hash
+      : null;
 
   return (
     <>
       <main>
         <section className="hero">
-          <Stage sheet={sheet} over={over} same={same} sealed={view.fresh ? sheet.id : 0} progress={step === "reading" ? view.progress : null} />
+          <Stage
+            sheet={sheet}
+            over={over}
+            same={same}
+            sealed={view.fresh ? sheet.id : 0}
+            progress={step === "reading" ? view.progress : null}
+          />
           <h1 className="sr">Plexus</h1>
           <nav aria-label="On this page">
-            <a href="#discs">Registered discs</a><a href="#reading">How to read one</a>
-            <a href="https://github.com/joaodiniscosta/Plexus" target="_blank" rel="noopener noreferrer">Source</a>
+            <a href="#discs">Registered discs</a>
+            <a href="#reading">How to read one</a>
+            <a href="https://github.com/joaodiniscosta/Plexus" target="_blank" rel="noopener noreferrer">
+              Source
+            </a>
           </nav>
           <Panel
-            view={view} names={names} trial={trial} registry={registry}
-            onText={(value) => { const hash = ofText(value); set({ text: value, hash }); setSheet(newSheet("swap", hash)); }}
-            onUseText={() => { setSheet(newSheet("write", view.hash)); look(view.hash, { name: "Your text" }, null, begin()); }}
-            onFile={check} onNote={(note) => set({ note })} onRegister={register} onRetry={retry}
-            onRestart={() => restart()} onCertificate={show}
+            view={view}
+            names={names}
+            trial={trial}
+            registry={registry}
+            onText={(value) => {
+              const hash = ofText(value);
+              set({ text: value, hash });
+              setSheet(newSheet("swap", hash));
+            }}
+            onUseText={() => {
+              setSheet(newSheet("write", view.hash));
+              look(view.hash, { name: "Your text" }, null, begin());
+            }}
+            onFile={check}
+            onNote={(note) => set({ note })}
+            onRegister={register}
+            onRetry={retry}
+            onRestart={() => restart()}
+            onCertificate={show}
           />
         </section>
         <Rack
-          rack={rack} names={names} info={info} trial={trial} onRetry={() => stock(registry)}
-          onReset={() => { registry.reset(); stock(registry); restart(); }}
-          onCompare={(r) => restart({ against: r, hash: r.hash })} onCertificate={(r) => show(r)}
+          rack={rack}
+          names={names}
+          info={info}
+          trial={trial}
+          onRetry={() => stock(registry)}
+          onReset={() => {
+            registry.reset();
+            stock(registry);
+            restart();
+          }}
+          onCompare={(r) => restart({ against: r, hash: r.hash })}
+          onCertificate={(r) => show(r)}
         />
         <Reading bytes={view.hash} />
       </main>
       <footer className="wrap">
-        <p>Plexus, by João Dinis Costa. {info.address ? <>Registry <span className="hex">{info.address}</span> on {info.name}.</> : "Running with a practice registry."}</p>
-        {asksCalm() && <button type="button" className="plain" onClick={() => setCalm(!calm())}>{calm() ? "Show all the motion" : "Less motion"}</button>}
+        <p>
+          Plexus, by João Dinis Costa.{" "}
+          {info.address ? (
+            <>
+              Registry <span className="hex">{info.address}</span> on {info.name}.
+            </>
+          ) : (
+            "Running with a practice registry."
+          )}
+        </p>
+        {asksCalm() && (
+          <button type="button" className="plain" onClick={() => setCalm(!calm())}>
+            {calm() ? "Show all the motion" : "Less motion"}
+          </button>
+        )}
       </footer>
-      {dropping && <div className="dropping" aria-hidden="true"><p>Let go to write it</p></div>}
+      {dropping && (
+        <div className="dropping" aria-hidden="true">
+          <p>Let go to write it</p>
+        </div>
+      )}
       {certificate && <Certificate what={certificate} onClose={() => setCertificate(null)} />}
     </>
   );

@@ -8,14 +8,21 @@ const eye = (w) => [
   0.821 * lobe(w, 568.8, 0.0213, 0.0247) + 0.286 * lobe(w, 530.9, 0.0613, 0.0322),
   1.217 * lobe(w, 437, 0.0845, 0.0278) + 0.681 * lobe(w, 459, 0.0385, 0.0725),
 ];
-const linear = ([x, y, z]) => [3.2406 * x - 1.5372 * y - 0.4986 * z, -0.9689 * x + 1.8758 * y + 0.0415 * z, 0.0557 * x - 0.204 * y + 1.057 * z];
+const linear = ([x, y, z]) => [
+  3.2406 * x - 1.5372 * y - 0.4986 * z,
+  -0.9689 * x + 1.8758 * y + 0.0415 * z,
+  0.0557 * x - 0.204 * y + 1.057 * z,
+];
 const raw = WAVES.map((w) => linear(eye(w)));
 const white = [0, 1, 2].map((c) => raw.reduce((sum, w) => sum + w[c], 0));
 
 /** For each wavelength: its length in nanometres and its share of red, green and blue. White light adds up to 1, 1, 1. */
 export const SPECTRUM = WAVES.map((w, i) => [w, ...raw[i].map((v, c) => v / white[c])]);
 
-const encode = (v) => { const x = Math.min(1, Math.max(0, v)); return x <= 0.0031308 ? 12.92 * x : 1.055 * x ** (1 / 2.4) - 0.055; };
+const encode = (v) => {
+  const x = Math.min(1, Math.max(0, v));
+  return x <= 0.0031308 ? 12.92 * x : 1.055 * x ** (1 / 2.4) - 0.055;
+};
 
 /**
  * The colour of light that crosses a polariser at `p` degrees, some layers of
@@ -31,11 +38,18 @@ export function colourOf(layers, a = 90, p = 0) {
       const [c, s] = [Math.cos(half), Math.sin(half)];
       const [cc, ss] = [Math.cos(2 * angle * rad), Math.sin(2 * angle * rad)];
       const [x, y, u, v] = e;
-      e = [c * x + s * (cc * u + ss * v), c * y + s * (ss * u - cc * v), c * u - s * (cc * x + ss * y), c * v - s * (ss * x - cc * y)];
+      e = [
+        c * x + s * (cc * u + ss * v),
+        c * y + s * (ss * u - cc * v),
+        c * u - s * (cc * x + ss * y),
+        c * v - s * (ss * x - cc * y),
+      ];
     }
     const [ax, ay] = [Math.cos(a * rad), Math.sin(a * rad)];
     const power = (e[0] * ax + e[1] * ay) ** 2 + (e[2] * ax + e[3] * ay) ** 2;
-    out[0] += power * r; out[1] += power * g; out[2] += power * b;
+    out[0] += power * r;
+    out[1] += power * g;
+    out[2] += power * b;
   }
   return out;
 }

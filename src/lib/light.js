@@ -4,21 +4,48 @@
 const KEY = "plexus-light";
 const RAD = Math.PI / 180;
 const watchers = new Set();
-const kept = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
+const kept = () => {
+  try {
+    return localStorage.getItem(KEY);
+  } catch {
+    return null;
+  }
+};
 
 const wantsDark = kept() ? kept() === "dark" : !matchMedia("(prefers-color-scheme: light)").matches;
 let angle = wantsDark ? 90 : 0;
 
 export const light = {
-  get angle() { return angle; },
+  get angle() {
+    return angle;
+  },
   /** 0 on black, 1 on white. */
-  get level() { return Math.cos(angle * RAD) ** 2; },
-  get dark() { return light.level < 0.18; },
-  turn(to) { angle = to; dress(); watchers.forEach((w) => w()); },
+  get level() {
+    return Math.cos(angle * RAD) ** 2;
+  },
+  get dark() {
+    return light.level < 0.18;
+  },
+  turn(to) {
+    angle = to;
+    dress();
+    watchers.forEach((w) => w());
+  },
   /** The nearest angle where the page is either black or white. */
-  get rest() { return angle > 45 ? 90 : 0; },
-  keep() { try { localStorage.setItem(KEY, light.dark ? "dark" : "light"); } catch { /* only a convenience */ } },
-  watch(w) { watchers.add(w); return () => watchers.delete(w); },
+  get rest() {
+    return angle > 45 ? 90 : 0;
+  },
+  keep() {
+    try {
+      localStorage.setItem(KEY, light.dark ? "dark" : "light");
+    } catch {
+      /* only a convenience */
+    }
+  },
+  watch(w) {
+    watchers.add(w);
+    return () => watchers.delete(w);
+  },
 };
 
 function dress() {

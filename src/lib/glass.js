@@ -25,7 +25,8 @@ export function placeOf(i) {
 }
 
 /** The 64 marks of a fingerprint. */
-export const write = (bytes) => digitsOf(bytes).map((digit, i) => ({ ...placeOf(i), digit, angle: ANGLES[digit >> 2], delay: DELAYS[digit & 3] }));
+export const write = (bytes) =>
+  digitsOf(bytes).map((digit, i) => ({ ...placeOf(i), digit, angle: ANGLES[digit >> 2], delay: DELAYS[digit & 3] }));
 
 /** Reads the 32 bytes back from the marks. */
 export function read(marks) {
@@ -41,7 +42,10 @@ export function markAt(x, y) {
   for (let i = 0; i < MARKS; i++) {
     const p = placeOf(i);
     const d = Math.hypot(p.x - x, p.y - y);
-    if (d < near) { near = d; best = i; }
+    if (d < near) {
+      near = d;
+      best = i;
+    }
   }
   return best;
 }

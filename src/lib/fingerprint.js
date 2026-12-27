@@ -4,7 +4,10 @@ const utf8 = new TextEncoder();
 export const ofText = (text) => Array.from(sha256(utf8.encode(text)));
 
 const CHUNK = 1 << 20;
-const pause = () => new Promise((r) => { setTimeout(r); });
+const pause = () =>
+  new Promise((r) => {
+    setTimeout(r);
+  });
 
 /**
  * SHA-256 of a file, read in pieces so that a film weighs no more on memory

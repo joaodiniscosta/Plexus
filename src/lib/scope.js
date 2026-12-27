@@ -17,17 +17,25 @@ function survey() {
     const x = (((n % FIELD) + 0.5) / FIELD) * 2.2 - 1.1;
     const y = ((Math.floor(n / FIELD) + 0.5) / FIELD) * 2.2 - 1.1;
     far.fill(Infinity);
-    for (let i = 0; i < MARKS; i++) { // keeps the nearest ones, in order
+    for (let i = 0; i < MARKS; i++) {
+      // keeps the nearest ones, in order
       const d = (spots[i].x - x) ** 2 + (spots[i].y - y) ** 2;
       if (d >= far[NEAR - 1]) continue;
       let k = NEAR - 1;
-      for (; k > 0 && far[k - 1] > d; k--) { far[k] = far[k - 1]; who[k] = who[k - 1]; }
-      far[k] = d; who[k] = i;
+      for (; k > 0 && far[k - 1] > d; k--) {
+        far[k] = far[k - 1];
+        who[k] = who[k - 1];
+      }
+      far[k] = d;
+      who[k] = i;
     }
     let sum = 0;
-    for (let k = 0; k < NEAR; k++) { // the last one weighs nothing, so there are no steps
+    for (let k = 0; k < NEAR; k++) {
+      // the last one weighs nothing, so there are no steps
       const w = Math.exp((far[0] - far[k]) / 0.0118) * (1 - far[k] / far[NEAR - 1]);
-      marks[n * NEAR + k] = who[k]; share[n * NEAR + k] = w; sum += w;
+      marks[n * NEAR + k] = who[k];
+      share[n * NEAR + k] = w;
+      sum += w;
     }
     for (let k = 0; k < NEAR; k++) share[n * NEAR + k] /= sum;
   }
@@ -38,12 +46,18 @@ function survey() {
 function fieldOf(bytes) {
   plot ||= survey();
   const out = new Float32Array(FIELD * FIELD * 4);
-  const marks = write(bytes).map(({ delay, angle }) => [delay / 1000, Math.cos((angle * Math.PI) / 90), Math.sin((angle * Math.PI) / 90)]);
+  const marks = write(bytes).map(({ delay, angle }) => [
+    delay / 1000,
+    Math.cos((angle * Math.PI) / 90),
+    Math.sin((angle * Math.PI) / 90),
+  ]);
   for (let n = 0; n < FIELD * FIELD; n++) {
     for (let k = n * NEAR; k < (n + 1) * NEAR; k++) {
       const mark = marks[plot.marks[k]];
       const w = plot.share[k];
-      out[n * 4] += w * mark[0]; out[n * 4 + 1] += w * mark[1]; out[n * 4 + 2] += w * mark[2];
+      out[n * 4] += w * mark[0];
+      out[n * 4 + 1] += w * mark[1];
+      out[n * 4 + 2] += w * mark[2];
     }
   }
   return out;
@@ -53,7 +67,10 @@ function fieldOf(bytes) {
 const known = new Map();
 function fieldFor(bytes) {
   const key = bytes.join();
-  if (!known.has(key)) { if (known.size > 16) known.delete(known.keys().next().value); known.set(key, fieldOf(bytes)); }
+  if (!known.has(key)) {
+    if (known.size > 16) known.delete(known.keys().next().value);
+    known.set(key, fieldOf(bytes));
+  }
   return known.get(key);
 }
 
@@ -192,33 +209,61 @@ void main(){
 }`;
 
 export function createScope(canvas) {
-  const gl = canvas.getContext("webgl2", { alpha: false, antialias: false, powerPreference: "high-performance", preserveDrawingBuffer: false });
+  const gl = canvas.getContext("webgl2", {
+    alpha: false,
+    antialias: false,
+    powerPreference: "high-performance",
+    preserveDrawingBuffer: false,
+  });
   if (!gl) return null;
   const compile = (type, source) => {
     const s = gl.createShader(type);
-    gl.shaderSource(s, source); gl.compileShader(s);
+    gl.shaderSource(s, source);
+    gl.compileShader(s);
     if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(s));
     return s;
   };
   const program = gl.createProgram();
-  gl.attachShader(program, compile(gl.VERTEX_SHADER, VERTEX)); gl.attachShader(program, compile(gl.FRAGMENT_SHADER, FRAGMENT));
-  gl.linkProgram(program); gl.useProgram(program);
+  gl.attachShader(program, compile(gl.VERTEX_SHADER, VERTEX));
+  gl.attachShader(program, compile(gl.FRAGMENT_SHADER, FRAGMENT));
+  gl.linkProgram(program);
+  gl.useProgram(program);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-  gl.enableVertexAttribArray(0); gl.bindAttribLocation(program, 0, "p"); gl.vertexAttribPointer(gl.getAttribLocation(program, "p"), 2, gl.FLOAT, false, 0, 0);
+  gl.enableVertexAttribArray(0);
+  gl.bindAttribLocation(program, 0, "p");
+  gl.vertexAttribPointer(gl.getAttribLocation(program, "p"), 2, gl.FLOAT, false, 0, 0);
   const at = (name) => gl.getUniformLocation(program, name);
-  const u = Object.fromEntries(["view", "filters", "wordAt", "count", "where", "lean", "digits", "wiped", "flare", "ink", "spectrum"].map((n) => [n, at(n)]));
+  const u = Object.fromEntries(
+    ["view", "filters", "wordAt", "count", "where", "lean", "digits", "wiped", "flare", "ink", "spectrum"].map((n) => [
+      n,
+      at(n),
+    ]),
+  );
   gl.uniform4fv(u.spectrum, SPECTRUM.flat());
   const textures = ["now0", "was0", "now1", "was1", "word"].map((name, i) => {
     const t = gl.createTexture();
-    gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t);
-    for (const [key, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, key, v);
+    gl.activeTexture(gl.TEXTURE0 + i);
+    gl.bindTexture(gl.TEXTURE_2D, t);
+    for (const [key, v] of [
+      [gl.TEXTURE_MIN_FILTER, gl.LINEAR],
+      [gl.TEXTURE_MAG_FILTER, gl.LINEAR],
+      [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE],
+      [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE],
+    ])
+      gl.texParameteri(gl.TEXTURE_2D, key, v);
     gl.uniform1i(at(name), i);
     return t;
   });
-  const use = (i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, textures[i]); };
+  const use = (i) => {
+    gl.activeTexture(gl.TEXTURE0 + i);
+    gl.bindTexture(gl.TEXTURE_2D, textures[i]);
+  };
   const fields = [BLANK, BLANK, BLANK, BLANK];
-  const upload = (i) => { use(i); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, FIELD, FIELD, 0, gl.RGBA, gl.FLOAT, fields[i]); };
+  const upload = (i) => {
+    use(i);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, FIELD, FIELD, 0, gl.RGBA, gl.FLOAT, fields[i]);
+  };
   fields.forEach((_, i) => upload(i));
   const words = new Uint32Array(16);
   const wiped = [1, 1];
@@ -232,16 +277,20 @@ export function createScope(canvas) {
     load(disc, bytes, blank = false) {
       fields[disc * 2 + 1] = blank ? BLANK : fields[disc * 2];
       fields[disc * 2] = bytes ? fieldFor(bytes) : BLANK;
-      upload(disc * 2); upload(disc * 2 + 1);
+      upload(disc * 2);
+      upload(disc * 2 + 1);
       wiped[disc] = bytes ? 0 : 1;
       gl.uniform2fv(u.wiped, wiped);
       if (!bytes) return;
-      for (let w = 0; w < 8; w++) words[disc * 8 + w] = ((bytes[w * 4] << 24) | (bytes[w * 4 + 1] << 16) | (bytes[w * 4 + 2] << 8) | bytes[w * 4 + 3]) >>> 0;
+      for (let w = 0; w < 8; w++)
+        words[disc * 8 + w] =
+          ((bytes[w * 4] << 24) | (bytes[w * 4 + 1] << 16) | (bytes[w * 4 + 2] << 8) | bytes[w * 4 + 3]) >>> 0;
       gl.uniform4uiv(u.digits, words);
     },
     /** A canvas with the word, and the box it goes in. */
     letter(image, [x, y, w, h]) {
-      use(4); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+      use(4);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
       lettered = 1;
       gl.uniform4f(u.wordAt, x, canvas.height - y - h, w, h);
     },
@@ -251,16 +300,31 @@ export function createScope(canvas) {
       gl.uniform3f(u.view, x, canvas.height - y, radius);
       gl.uniform2f(u.filters, polariser, analyser);
       gl.uniform1i(u.count, discs.length);
-      gl.uniform4fv(u.where, discs.flatMap((d) => [d.x || 0, d.y || 0, d.progress ?? DONE, d.laser || 0]));
-      gl.uniform3fv(u.lean, discs.flatMap((d) => [d.tiltX || 0, d.tiltY || 0, d.sign ?? 1]));
+      gl.uniform4fv(
+        u.where,
+        discs.flatMap((d) => [d.x || 0, d.y || 0, d.progress ?? DONE, d.laser || 0]),
+      );
+      gl.uniform3fv(
+        u.lean,
+        discs.flatMap((d) => [d.tiltX || 0, d.tiltY || 0, d.sign ?? 1]),
+      );
       gl.uniform2f(u.flare, flare, seal);
       gl.uniform2f(u.ink, dark, lettered * word);
-      if (!only) { gl.drawArrays(gl.TRIANGLES, 0, 3); return; }
-      gl.clearColor(1 - dark, 1 - dark, 1 - dark, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+      if (!only) {
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        return;
+      }
+      gl.clearColor(1 - dark, 1 - dark, 1 - dark, 1);
+      gl.clear(gl.COLOR_BUFFER_BIT);
       gl.enable(gl.SCISSOR_TEST);
-      for (const [left, top, w, h] of only) { gl.scissor(Math.floor(left), Math.floor(canvas.height - top - h), Math.ceil(w) + 1, Math.ceil(h) + 1); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+      for (const [left, top, w, h] of only) {
+        gl.scissor(Math.floor(left), Math.floor(canvas.height - top - h), Math.ceil(w) + 1, Math.ceil(h) + 1);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      }
       gl.disable(gl.SCISSOR_TEST);
     },
-    dispose() { gl.getExtension("WEBGL_lose_context")?.loseContext(); },
+    dispose() {
+      gl.getExtension("WEBGL_lose_context")?.loseContext();
+    },
   };
 }

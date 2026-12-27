@@ -65,20 +65,33 @@ function seen(rgb) {
   const l = Math.cbrt(0.4122 * r + 0.5363 * g + 0.0515 * b);
   const m = Math.cbrt(0.2119 * r + 0.6807 * g + 0.1074 * b);
   const s = Math.cbrt(0.0883 * r + 0.2817 * g + 0.63 * b);
-  return [0.2105 * l + 0.7936 * m - 0.0041 * s, 1.978 * l - 2.4286 * m + 0.4506 * s, 0.026 * l + 0.7828 * m - 0.8087 * s];
+  return [
+    0.2105 * l + 0.7936 * m - 0.0041 * s,
+    1.978 * l - 2.4286 * m + 0.4506 * s,
+    0.026 * l + 0.7828 * m - 0.8087 * s,
+  ];
 }
 
 test("the four colours are easy to tell apart, on black and on white", () => {
   for (const analyser of [90, 0]) {
     const colours = DELAYS.map((d) => seen(colourOf([[45, d]], analyser)));
-    colours.forEach((a, i) => colours.slice(i + 1).forEach((b) => expect(Math.hypot(...a.map((v, c) => v - b[c]))).toBeGreaterThan(0.2)));
+    colours.forEach((a, i) =>
+      colours.slice(i + 1).forEach((b) => expect(Math.hypot(...a.map((v, c) => v - b[c]))).toBeGreaterThan(0.2)),
+    );
   }
   expect(new Set(ANGLES).size).toBe(4);
 });
 
 test("the word fills any box it is given", () => {
-  for (const [w, h] of [[350, 115], [1354, 243], [900, 900 / SHAPES[1]], [300, 300 / SHAPES[0]]]) {
-    const n = wordPath(w, h).match(/-?[\d.]+/g).map(Number);
+  for (const [w, h] of [
+    [350, 115],
+    [1354, 243],
+    [900, 900 / SHAPES[1]],
+    [300, 300 / SHAPES[0]],
+  ]) {
+    const n = wordPath(w, h)
+      .match(/-?[\d.]+/g)
+      .map(Number);
     const xs = n.filter((_, i) => i % 2 === 0);
     expect(Math.min(...xs)).toBeCloseTo(0, 1);
     expect(Math.max(...xs)).toBeCloseTo(w, 0);
@@ -86,7 +99,11 @@ test("the word fills any box it is given", () => {
 });
 
 test("a certificate escapes what people wrote and draws all 64 marks", () => {
-  const html = certificateHtml({ record: { hash: ofText("x"), issuer: "you", time: 0, note: "<img src=x>", block: 5 }, name: "a\"<b>.txt", info: {} });
+  const html = certificateHtml({
+    record: { hash: ofText("x"), issuer: "you", time: 0, note: "<img src=x>", block: 5 },
+    name: 'a"<b>.txt',
+    info: {},
+  });
   expect(html).not.toMatch(/<img|<b>/);
   expect(html.match(/<use /g)).toHaveLength(64);
 });

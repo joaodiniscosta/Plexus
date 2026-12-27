@@ -1,45 +1,178 @@
 /* How the page arrives. Nothing stays afterwards. --malus is sin², the law of light through two polarisers. */
-:root{--malus:linear(0,.024 10%,.095 20%,.206 30%,.345 40%,.5 50%,.655 60%,.794 70%,.905 80%,.976 90%,1);--settle:cubic-bezier(.16,.8,.24,1)}
-html:not([data-stage]) #root{visibility:hidden}
-html:not([data-js]) .waiting{display:none}
-@keyframes lit{from{opacity:0}}
-@keyframes come-round{from{transform:rotate(-150deg)}}
+:root {
+  --malus: linear(
+    0,
+    0.024 10%,
+    0.095 20%,
+    0.206 30%,
+    0.345 40%,
+    0.5 50%,
+    0.655 60%,
+    0.794 70%,
+    0.905 80%,
+    0.976 90%,
+    1
+  );
+  --settle: cubic-bezier(0.16, 0.8, 0.24, 1);
+}
+html:not([data-stage]) #root {
+  visibility: hidden;
+}
+html:not([data-js]) .waiting {
+  display: none;
+}
+@keyframes lit {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes come-round {
+  from {
+    transform: rotate(-150deg);
+  }
+}
 
 /* While it waits: the ring of the page, small. When the page is ready this one goes and the real one takes over in the same frame. */
-.waiting{position:fixed;inset:0;z-index:80;display:grid;place-items:center;pointer-events:none;animation:lit .5s .1s var(--malus) backwards}
-html[data-stage] .waiting{visibility:hidden}
-html[data-leaving] .waiting{opacity:0;transition:opacity .24s}
-.waiting svg{stroke:var(--ink);stroke-width:1.2;overflow:visible;will-change:transform;animation:round 2.8s linear infinite}
-.waiting circle{opacity:.75;r:56px}
-.waiting .inner{r:49.6px}
-.waiting .ticks{r:50.6px;stroke-width:2;stroke-dasharray:.16 .84}
-.waiting .is-long{r:51.4px;stroke-width:3.6;stroke-dasharray:.02 .98}
-@media(max-width:599px){.waiting .inner{r:46.3px}.waiting .ticks{r:47.3px}.waiting .is-long{r:48.1px}}
-@keyframes grow{from{opacity:.12}}
-@keyframes round{to{transform:rotate(360deg)}}
+.waiting {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  animation: lit 0.5s 0.1s var(--malus) backwards;
+}
+html[data-stage] .waiting {
+  visibility: hidden;
+}
+html[data-leaving] .waiting {
+  opacity: 0;
+  transition: opacity 0.24s;
+}
+.waiting svg {
+  stroke: var(--ink);
+  stroke-width: 1.2;
+  overflow: visible;
+  will-change: transform;
+  animation: round 2.8s linear infinite;
+}
+.waiting circle {
+  opacity: 0.75;
+  r: 56px;
+}
+.waiting .inner {
+  r: 49.6px;
+}
+.waiting .ticks {
+  r: 50.6px;
+  stroke-width: 2;
+  stroke-dasharray: 0.16 0.84;
+}
+.waiting .is-long {
+  r: 51.4px;
+  stroke-width: 3.6;
+  stroke-dasharray: 0.02 0.98;
+}
+@media (max-width: 599px) {
+  .waiting .inner {
+    r: 46.3px;
+  }
+  .waiting .ticks {
+    r: 47.3px;
+  }
+  .waiting .is-long {
+    r: 48.1px;
+  }
+}
+@keyframes grow {
+  from {
+    opacity: 0.12;
+  }
+}
+@keyframes round {
+  to {
+    transform: rotate(360deg);
+  }
+}
 
 /* The first screen. The glass and its ring are moved by ui/Stage.jsx. */
-[data-stage=in] nav{animation:lit .9s 1.1s var(--malus) backwards}
-[data-stage=in] .dial .index{animation:lit .6s 1.7s var(--malus) backwards}
-[data-stage=in] .dial text{opacity:var(--names,1)}
-[data-stage=in] :is(.flat-word,.flat-disc){animation:lit .9s 1.2s var(--malus) backwards}
-[data-stage=in] .panel>*{animation:lit .9s calc(1.15s + var(--n,0)*.08s) var(--malus) backwards}
-.panel>:nth-child(2){--n:1}.panel>:nth-child(3){--n:2}.panel>:nth-child(4){--n:3}.panel>:nth-child(5){--n:4}.panel>:nth-child(6){--n:5}.panel>:nth-child(7){--n:6}
+[data-stage="in"] nav {
+  animation: lit 0.9s 1.1s var(--malus) backwards;
+}
+[data-stage="in"] .dial .index {
+  animation: lit 0.6s 1.7s var(--malus) backwards;
+}
+[data-stage="in"] .dial text {
+  opacity: var(--names, 1);
+}
+[data-stage="in"] :is(.flat-word, .flat-disc) {
+  animation: lit 0.9s 1.2s var(--malus) backwards;
+}
+[data-stage="in"] .panel > * {
+  animation: lit 0.9s calc(1.15s + var(--n, 0) * 0.08s) var(--malus) backwards;
+}
+.panel > :nth-child(2) {
+  --n: 1;
+}
+.panel > :nth-child(3) {
+  --n: 2;
+}
+.panel > :nth-child(4) {
+  --n: 3;
+}
+.panel > :nth-child(5) {
+  --n: 4;
+}
+.panel > :nth-child(6) {
+  --n: 5;
+}
+.panel > :nth-child(7) {
+  --n: 6;
+}
 
 /* Each part after it */
-.arrives:not(.row,.is-in,.is-still){opacity:0}
-.arrives.is-in:not(.row){animation:lit .8s var(--wait) cubic-bezier(.25,.5,.3,1) backwards}
-.specimen-disc.is-in>svg{animation:come-round 1.5s var(--wait) var(--settle) backwards}
+.arrives:not(.row, .is-in, .is-still) {
+  opacity: 0;
+}
+.arrives.is-in:not(.row) {
+  animation: lit 0.8s var(--wait) cubic-bezier(0.25, 0.5, 0.3, 1) backwards;
+}
+.specimen-disc.is-in > svg {
+  animation: come-round 1.5s var(--wait) var(--settle) backwards;
+}
 
 /* The rack, before the registry has answered: glass with nothing written on it. */
-.row .is-clear{mix-blend-mode:normal}
-.row .is-clear span{display:block;width:var(--disc);height:var(--disc);border:1.5px solid var(--line);border-radius:50%;animation:grow 1.4s var(--malus) infinite alternate}
+.row .is-clear {
+  mix-blend-mode: normal;
+}
+.row .is-clear span {
+  display: block;
+  width: var(--disc);
+  height: var(--disc);
+  border: 1.5px solid var(--line);
+  border-radius: 50%;
+  animation: grow 1.4s var(--malus) infinite alternate;
+}
 
 /* Less motion: nothing turns or grows. The small ring goes out, and then the light of the page comes up. */
-[data-calm] .waiting svg{animation:grow 1.2s var(--malus) infinite alternate}
-[data-calm][data-stage=in] .dial .arc{animation:lit 1.4s var(--malus) backwards}
-[data-calm][data-stage=in] nav{animation-delay:.35s}
-[data-calm][data-stage=in] .dial .index{animation-delay:.1s}
-[data-calm][data-stage=in] .panel>*{animation-delay:calc(.6s + var(--n,0)*.08s)}
-[data-calm][data-stage=in] :is(.flat-word,.flat-disc){animation-delay:0s}
-[data-calm] .specimen-disc.is-in>svg{animation:none}
+[data-calm] .waiting svg {
+  animation: grow 1.2s var(--malus) infinite alternate;
+}
+[data-calm][data-stage="in"] .dial .arc {
+  animation: lit 1.4s var(--malus) backwards;
+}
+[data-calm][data-stage="in"] nav {
+  animation-delay: 0.35s;
+}
+[data-calm][data-stage="in"] .dial .index {
+  animation-delay: 0.1s;
+}
+[data-calm][data-stage="in"] .panel > * {
+  animation-delay: calc(0.6s + var(--n, 0) * 0.08s);
+}
+[data-calm][data-stage="in"] :is(.flat-word, .flat-disc) {
+  animation-delay: 0s;
+}
+[data-calm] .specimen-disc.is-in > svg {
+  animation: none;
+}

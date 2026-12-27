@@ -4,13 +4,19 @@ import { defineConfig, loadEnv } from "vite";
 // GitHub Pages can't send headers, so the build carries its content security policy in the page.
 function contentSecurityPolicy(api) {
   const policy = [
-    "default-src 'self'", `connect-src 'self' ${api}`.trim(), "img-src 'self' data: blob:",
-    "object-src 'none'", "base-uri 'none'", "form-action 'none'",
+    "default-src 'self'",
+    `connect-src 'self' ${api}`.trim(),
+    "img-src 'self' data: blob:",
+    "object-src 'none'",
+    "base-uri 'none'",
+    "form-action 'none'",
   ].join("; ");
   return {
     name: "content-security-policy",
     apply: "build",
-    transformIndexHtml: () => [{ tag: "meta", attrs: { "http-equiv": "Content-Security-Policy", content: policy }, injectTo: "head-prepend" }],
+    transformIndexHtml: () => [
+      { tag: "meta", attrs: { "http-equiv": "Content-Security-Policy", content: policy }, injectTo: "head-prepend" },
+    ],
   };
 }
 

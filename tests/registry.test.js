@@ -27,16 +27,30 @@ const walletOf = (index, { refuse = false } = {}) => ({
 const open = (options = {}) => chainRegistry({ rpc, chainId: 31337, address, name: "Test", ...options });
 
 beforeAll(async () => {
-  anvil = spawn(process.execPath, ["node_modules/@foundry-rs/anvil/bin.mjs", "--port", String(PORT), "--silent"], { stdio: "ignore", detached: true });
+  anvil = spawn(process.execPath, ["node_modules/@foundry-rs/anvil/bin.mjs", "--port", String(PORT), "--silent"], {
+    stdio: "ignore",
+    detached: true,
+  });
   provider = new JsonRpcProvider(rpc, 31337, { staticNetwork: true, batchMaxCount: 1 });
   for (let i = 0; ; i++) {
-    try { await provider.send("eth_chainId", []); break; } catch (e) { if (i > 80) throw e; await new Promise((r) => { setTimeout(r, 100); }); }
+    try {
+      await provider.send("eth_chainId", []);
+      break;
+    } catch (e) {
+      if (i > 80) throw e;
+      await new Promise((r) => {
+        setTimeout(r, 100);
+      });
+    }
   }
   const contract = await new ContractFactory(artifact.abi, artifact.bytecode, await provider.getSigner(0)).deploy();
   await contract.waitForDeployment();
   address = await contract.getAddress();
 }, 30000);
-afterAll(() => { provider?.destroy(); if (anvil) process.kill(-anvil.pid); });
+afterAll(() => {
+  provider?.destroy();
+  if (anvil) process.kill(-anvil.pid);
+});
 
 test("the compiled contract in the app matches its source", () => {
   expect(artifact).toEqual(compile());
@@ -81,8 +95,12 @@ test("limits: empty fingerprints and long notes are refused", async () => {
 test("trouble is never mistaken for a changed file", async () => {
   const hash = ofText("deed");
   await expect(open({ rpc: "http://127.0.0.1:1" }).find(hash)).rejects.toMatchObject({ code: "unreachable" });
-  await expect(open({ address: "0x000000000000000000000000000000000000dEaD" }).find(hash)).rejects.toMatchObject({ code: "missing" });
-  await expect(open({ wallet: walletOf(6, { refuse: true }) }).register(hash, "")).rejects.toMatchObject({ code: "rejected" });
+  await expect(open({ address: "0x000000000000000000000000000000000000dEaD" }).find(hash)).rejects.toMatchObject({
+    code: "missing",
+  });
+  await expect(open({ wallet: walletOf(6, { refuse: true }) }).register(hash, "")).rejects.toMatchObject({
+    code: "rejected",
+  });
   const far = chainRegistry({ rpc: "https://example.invalid", chainId: 1, address, name: "x", wallet: undefined });
   await expect(far.find(hash)).rejects.toMatchObject({ code: "unreachable" });
   far.destroy();
@@ -106,11 +124,18 @@ test("the practice registry shows when a record was edited by hand", async () =>
 });
 
 test("the practice registry works where the browser blocks storage", async () => {
-  Object.defineProperty(globalThis, "localStorage", { configurable: true, get() { throw new Error("blocked"); } });
+  Object.defineProperty(globalThis, "localStorage", {
+    configurable: true,
+    get() {
+      throw new Error("blocked");
+    },
+  });
   try {
     const registry = trialRegistry();
     expect((await registry.find(ofText(SAMPLE)))[0].note).toBe("Rental agreement");
     await registry.register(ofText("new"), "New");
     expect((await registry.latest(1))[0].note).toBe("New");
-  } finally { delete globalThis.localStorage; }
+  } finally {
+    delete globalThis.localStorage;
+  }
 });

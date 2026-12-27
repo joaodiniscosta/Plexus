@@ -19,9 +19,25 @@ export default function Plate({ bytes, size, dark: always, wait = 0 }) {
   }, []);
   useEffect(() => {
     if (!seen || flat) return undefined;
-    const draw = (k) => { try { if (!drawPlate(canvas.current, bytes, dark, k < 1 ? { turn: calm() ? 0 : -120 * (1 - settle(k)), shown: malus(k * 2), rough: true } : {})) setFlat(true); } catch (error) { console.error(error); setFlat(true); } };
+    const draw = (k) => {
+      try {
+        if (
+          !drawPlate(
+            canvas.current,
+            bytes,
+            dark,
+            k < 1 ? { turn: calm() ? 0 : -120 * (1 - settle(k)), shown: malus(k * 2), rough: true } : {},
+          )
+        )
+          setFlat(true);
+      } catch (error) {
+        console.error(error);
+        setFlat(true);
+      }
+    };
     return onArrive(canvas.current, 1500, draw);
   }, [seen, flat, bytes, dark]);
-  if (flat) return <span className="plate" aria-hidden="true" dangerouslySetInnerHTML={{ __html: plateSvg(bytes, dark) }} />;
+  if (flat)
+    return <span className="plate" aria-hidden="true" dangerouslySetInnerHTML={{ __html: plateSvg(bytes, dark) }} />;
   return <canvas className="plate" ref={canvas} width={size} height={size} data-wait={wait} aria-hidden="true" />;
 }

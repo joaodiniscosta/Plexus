@@ -33,17 +33,25 @@ export default function Rack({ rack, names, info, trial, onCompare, onCertificat
       });
       setAt(clamp(Math.round(middle), 0, items.length - 1));
     };
-    const queue = () => { if (!frame) frame = requestAnimationFrame(turn); };
+    const queue = () => {
+      if (!frame) frame = requestAnimationFrame(turn);
+    };
     turn();
     el.addEventListener("scroll", queue, { passive: true });
     const size = new ResizeObserver(queue);
     size.observe(el);
-    return () => { cancelAnimationFrame(frame); el.removeEventListener("scroll", queue); size.disconnect(); };
+    return () => {
+      cancelAnimationFrame(frame);
+      el.removeEventListener("scroll", queue);
+      size.disconnect();
+    };
   }, [list.length]);
 
   // The newest one comes to the front. Without this the browser keeps the old one where it was.
   const newest = list[0] ? toHex(list[0].hash) + list[0].issuer : null;
-  useEffect(() => { if (row.current) row.current.scrollLeft = 0; }, [newest]);
+  useEffect(() => {
+    if (row.current) row.current.scrollLeft = 0;
+  }, [newest]);
 
   const goTo = (i) => {
     const el = row.current;
@@ -57,27 +65,55 @@ export default function Rack({ rack, names, info, trial, onCompare, onCertificat
       <div className="wrap rack-head">
         <h2 id="discs-title">Registered discs</h2>
         <p className="lead">
-          {trial
-            ? "A practice registry, kept in this browser. It starts with four samples, and nothing you add is published."
-            : <>The newest files in the registry on {info.name}.</>}
+          {trial ? (
+            "A practice registry, kept in this browser. It starts with four samples, and nothing you add is published."
+          ) : (
+            <>The newest files in the registry on {info.name}.</>
+          )}
         </p>
       </div>
       {rack.error ? (
-        <div className="wrap"><div className="notice" role="alert">
-          <p><strong>{troubleOf(rack.error)[0]}.</strong> {rack.error.code === "tampered" ? "One of its records no longer fits the one before it." : "The discs will be here once it answers."}</p>
-          {rack.error.code === "tampered"
-            ? <button type="button" className="key" onClick={onReset}>Start it again</button>
-            : <button type="button" className="key" onClick={onRetry}>Try again</button>}
-        </div></div>
+        <div className="wrap">
+          <div className="notice" role="alert">
+            <p>
+              <strong>{troubleOf(rack.error)[0]}.</strong>{" "}
+              {rack.error.code === "tampered"
+                ? "One of its records no longer fits the one before it."
+                : "The discs will be here once it answers."}
+            </p>
+            {rack.error.code === "tampered" ? (
+              <button type="button" className="key" onClick={onReset}>
+                Start it again
+              </button>
+            ) : (
+              <button type="button" className="key" onClick={onRetry}>
+                Try again
+              </button>
+            )}
+          </div>
+        </div>
       ) : rack.list && !list.length ? (
         <p className="wrap notice">Nothing here yet. The first file you register stands here.</p>
       ) : (
         <>
           <ul key={rack.list ? "discs" : "clear"} className="row" ref={row} tabIndex={-1} aria-busy={!rack.list}>
-            {!rack.list && [0, 1, 2, 3].map((i) => <li key={i} className="is-clear" aria-hidden="true"><span /></li>)}
+            {!rack.list &&
+              [0, 1, 2, 3].map((i) => (
+                <li key={i} className="is-clear" aria-hidden="true">
+                  <span />
+                </li>
+              ))}
             {list.map((item, i) => (
               <li key={`${toHex(item.hash)}${item.issuer}`}>
-                <button type="button" aria-current={i === here || undefined} aria-label={`${nameOf(item)}, ${dayOf(item.time)}`} onClick={() => goTo(i)} onFocus={(e) => { if (e.currentTarget.matches(":focus-visible")) goTo(i); }}>
+                <button
+                  type="button"
+                  aria-current={i === here || undefined}
+                  aria-label={`${nameOf(item)}, ${dayOf(item.time)}`}
+                  onClick={() => goTo(i)}
+                  onFocus={(e) => {
+                    if (e.currentTarget.matches(":focus-visible")) goTo(i);
+                  }}
+                >
                   <Plate bytes={item.hash} size={720} wait={i * 90} />
                 </button>
               </li>
@@ -86,11 +122,20 @@ export default function Rack({ rack, names, info, trial, onCompare, onCertificat
           {r && (
             <div className="wrap facts" aria-live="polite">
               <h3>{nameOf(r)}</h3>
-              <p>Registered {momentOf(r.time)}{r.issuer === "sample" ? ". This one is a sample." : `, by ${issuerOf(r.issuer).replace("This", "this")}.`}</p>
+              <p>
+                Registered {momentOf(r.time)}
+                {r.issuer === "sample"
+                  ? ". This one is a sample."
+                  : `, by ${issuerOf(r.issuer).replace("This", "this")}.`}
+              </p>
               <p className="hex">{toHex(r.hash)}</p>
               <p className="acts">
-                <button type="button" className="key" onClick={() => onCompare(r)}>Compare a file</button>
-                <button type="button" className="plain" onClick={() => onCertificate(r)}>Certificate</button>
+                <button type="button" className="key" onClick={() => onCompare(r)}>
+                  Compare a file
+                </button>
+                <button type="button" className="plain" onClick={() => onCertificate(r)}>
+                  Certificate
+                </button>
               </p>
             </div>
           )}

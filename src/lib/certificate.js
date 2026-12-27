@@ -30,8 +30,12 @@ export const stepsOf = ({ record, info }) => [
 
 /** `font` is the typeface of the app as a data URL, so the page looks the same without it. */
 export function certificateHtml(what, font) {
-  const rows = factsOf(what).map(([k, v]) => `<dt>${escape(k)}</dt><dd>${escape(v)}</dd>`).join("");
-  const steps = stepsOf(what).map((s) => `<li>${escape(s)}</li>`).join("");
+  const rows = factsOf(what)
+    .map(([k, v]) => `<dt>${escape(k)}</dt><dd>${escape(v)}</dd>`)
+    .join("");
+  const steps = stepsOf(what)
+    .map((s) => `<li>${escape(s)}</li>`)
+    .join("");
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; font-src data:">

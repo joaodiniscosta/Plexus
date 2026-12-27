@@ -16,29 +16,40 @@ export default function Dial({ x, y, inner, band, small, progress, arc: ring }) 
   const middle = inner + band * 0.62;
 
   useEffect(() => {
-    const place = () => { turning.current.style.transform = `rotate(${90 - light.angle}deg)`; };
+    const place = () => {
+      turning.current.style.transform = `rotate(${90 - light.angle}deg)`;
+    };
     place();
     return light.watch(place);
   }, []);
   useEffect(() => () => cancelAnimationFrame(frame.current), []);
 
-  function go(to) { // eases to a resting angle, with a small overshoot, like a click stop
+  function go(to) {
+    // eases to a resting angle, with a small overshoot, like a click stop
     cancelAnimationFrame(frame.current);
     const from = light.angle;
-    if (calm() || from === to) { light.turn(to); light.keep(); return; }
+    if (calm() || from === to) {
+      light.turn(to);
+      light.keep();
+      return;
+    }
     const start = performance.now();
     const long = 380 + Math.abs(to - from) * 6;
     const step = (t) => {
       const k = Math.min(1, Math.max(0, (t - start) / long));
       const s = 1.1;
       light.turn(k === 1 ? to : from + (to - from) * (1 + (s + 1) * (k - 1) ** 3 + s * (k - 1) ** 2));
-      if (k < 1) frame.current = requestAnimationFrame(step); else light.keep();
+      if (k < 1) frame.current = requestAnimationFrame(step);
+      else light.keep();
     };
     frame.current = requestAnimationFrame(step);
   }
   const flip = () => go(light.rest ? 0 : 90);
 
-  const angleOf = (e) => { const b = e.currentTarget.closest("svg").getBoundingClientRect(); return Math.atan2(e.clientY - b.top - b.height / 2, e.clientX - b.left - b.width / 2) * DEG; };
+  const angleOf = (e) => {
+    const b = e.currentTarget.closest("svg").getBoundingClientRect();
+    return Math.atan2(e.clientY - b.top - b.height / 2, e.clientX - b.left - b.width / 2) * DEG;
+  };
   const down = (e) => {
     if (e.button) return;
     cancelAnimationFrame(frame.current);
@@ -50,18 +61,21 @@ export default function Dial({ x, y, inner, band, small, progress, arc: ring }) 
     if (!g || g.id !== e.pointerId) return;
     const a = angleOf(e);
     const d = ((a - g.last + 540) % 360) - 180;
-    g.last = a; g.far += Math.abs(d);
+    g.last = a;
+    g.far += Math.abs(d);
     light.turn(Math.min(104, Math.max(-14, light.angle - d)));
   };
   const up = (e) => {
     const g = grip.current;
     if (!g || g.id !== e.pointerId) return;
     grip.current = null;
-    if (g.far < 2 && e.type === "pointerup") flip(); else go(light.rest);
+    if (g.far < 2 && e.type === "pointerup") flip();
+    else go(light.rest);
   };
   const key = (e) => {
     if (![" ", "Enter", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) return;
-    e.preventDefault(); flip();
+    e.preventDefault();
+    flip();
   };
 
   const size = (outer + 14) * 2;
@@ -76,22 +90,48 @@ export default function Dial({ x, y, inner, band, small, progress, arc: ring }) 
   const long = 2 * Math.PI * (inner - 5);
 
   return (
-    <svg className="dial" style={{ left: x - size / 2, top: y - size / 2 }} width={size} height={size} viewBox={`${-size / 2} ${-size / 2} ${size} ${size}`}>
-      <defs><path id={id} d={arcText} /></defs>
-      <g className="arc" ref={ring}><g ref={turning} className="turning">
-        <circle r={inner} /><circle r={outer} />
-        <path d={ticks} />
-        {["Dark", "Light"].map((name, i) => (
-          <text key={name} transform={`rotate(${i * -90})`} style={{ fontSize: small ? 12.5 : 14 }}>
-            <textPath href={`#${id}`} startOffset="50%" textAnchor="middle"><tspan className="name">{name}</tspan>{(name === "Dark") === dark && <tspan dx="10">{dark ? "turn for light" : "turn for dark"}</tspan>}</textPath>
-          </text>
-        ))}
-      </g></g>
+    <svg
+      className="dial"
+      style={{ left: x - size / 2, top: y - size / 2 }}
+      width={size}
+      height={size}
+      viewBox={`${-size / 2} ${-size / 2} ${size} ${size}`}
+    >
+      <defs>
+        <path id={id} d={arcText} />
+      </defs>
+      <g className="arc" ref={ring}>
+        <g ref={turning} className="turning">
+          <circle r={inner} />
+          <circle r={outer} />
+          <path d={ticks} />
+          {["Dark", "Light"].map((name, i) => (
+            <text key={name} transform={`rotate(${i * -90})`} style={{ fontSize: small ? 12.5 : 14 }}>
+              <textPath href={`#${id}`} startOffset="50%" textAnchor="middle">
+                <tspan className="name">{name}</tspan>
+                {(name === "Dark") === dark && <tspan dx="10">{dark ? "turn for light" : "turn for dark"}</tspan>}
+              </textPath>
+            </text>
+          ))}
+        </g>
+      </g>
       <path className="index" d={`M0 ${outer + 2}l5 9h-10z`} />
-      {progress !== null && <circle className="done" r={inner - 5} strokeDasharray={`${long * progress} ${long}`} transform="rotate(90)" />}
+      {progress !== null && (
+        <circle className="done" r={inner - 5} strokeDasharray={`${long * progress} ${long}`} transform="rotate(90)" />
+      )}
       <circle
-        className="grip" r={(inner + outer) / 2} strokeWidth={Math.max(44, band)} role="switch" tabIndex={0} aria-checked={!dark} aria-label="Light page"
-        onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onKeyDown={key}
+        className="grip"
+        r={(inner + outer) / 2}
+        strokeWidth={Math.max(44, band)}
+        role="switch"
+        tabIndex={0}
+        aria-checked={!dark}
+        aria-label="Light page"
+        onPointerDown={down}
+        onPointerMove={move}
+        onPointerUp={up}
+        onPointerCancel={up}
+        onKeyDown={key}
       />
     </svg>
   );
