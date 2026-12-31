@@ -5,6 +5,7 @@ export default defineConfig({
   testDir: "tests/browser",
   timeout: 60000, // without a graphics card the glass is drawn slowly
   expect: { timeout: 15000 },
+  workers: 1, // two at once draw it twice as slowly
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [["list"], ["github"]] : "list",

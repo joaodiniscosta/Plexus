@@ -65,6 +65,7 @@ test("a file goes from practice to the network, and is found there again", async
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   const lease = `The lease signed on the ${project.name}, ${Date.now()}`;
+  await page.addInitScript(() => localStorage.setItem("less-motion", "yes")); // glass.spec.js looks at the motion
   await page.goto("./");
   await expect(page.locator("html")).toHaveAttribute("data-stage", "done", { timeout: 15000 });
   await expect(page.locator(".rack .lead")).toContainText("A practice registry");
