@@ -1,6 +1,6 @@
 import { toHex } from "../lib/glass";
 import typeface from "../fonts/anybody.woff2";
-import { certificateHtml, factsOf, stepsOf } from "../lib/certificate";
+import { certificateHtml, factsOf, limitOf, stepsOf } from "../lib/certificate";
 import Dialog from "./Dialog.jsx";
 import Plate from "./Plate.jsx";
 
@@ -35,7 +35,7 @@ export default function Certificate({ what, onClose }) {
         </div>
         <div className="sheet-text">
           <h2 id="certificate-title">Certificate of registration</h2>
-          {!what.info.address && <p className="trial">Practice registry. This certificate proves nothing.</p>}
+          {limitOf(what) && <p className="trial">{limitOf(what)}</p>}
           <dl>
             {factsOf(what).map(([k, v]) => (
               <div key={k}>

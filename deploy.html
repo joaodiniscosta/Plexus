@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Plexus</title>
+    <meta name="robots" content="noindex" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#000000" />
+    <meta name="referrer" content="no-referrer" />
+    <script src="./first.js"></script>
+    <link rel="icon" href="./icon-64.png" type="image/png" />
+  </head>
+  <body>
+    <main class="deploy wrap">
+      <h1>Your own registry</h1>
+      <p class="lead">
+        This publishes the Plexus contract from your wallet, on a network for tests. It costs nothing real, and it
+        refuses any network where money is.
+      </p>
+      <form id="form">
+        <fieldset id="networks"><legend>Network</legend></fieldset>
+        <fieldset id="wallets"><legend>Wallet</legend></fieldset>
+        <p class="fine">
+          Use an account made for this, with nothing in it but test ether. This page never asks for a private key or a
+          recovery phrase.
+        </p>
+        <p class="acts"><button class="key" id="go">Connect the wallet</button></p>
+      </form>
+      <section id="says" aria-live="polite"></section>
+    </main>
+    <noscript>This page needs JavaScript to run.</noscript>
+    <script type="module" src="/src/deploy/main.js"></script>
+  </body>
+</html>

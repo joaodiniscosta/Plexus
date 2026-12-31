@@ -38,9 +38,10 @@ const TROUBLE = {
   ],
   "no-wallet": [
     "You need a wallet to register",
-    "Install a browser wallet such as MetaMask, then try again. Checking files never needs one.",
+    "Install a browser wallet such as MetaMask, then try again. Checking files never needs one, and neither does the practice registry.",
   ],
   "wrong-network": ["Your wallet is on another network", "Switch it to the network of this registry, then try again."],
+  "real-money": ["That isn’t a network for tests", "Plexus only publishes where nothing costs real money."],
   rejected: ["Nothing was registered", "You turned the request down in your wallet."],
   already: ["You registered this file before", "One record per person is enough. Check the file to see it."],
   poor: ["Not enough to pay the network fee", "Add some funds to your wallet, then try again."],

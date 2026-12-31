@@ -24,7 +24,12 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "VITE_");
   return {
     base: "./",
-    build: { assetsInlineLimit: 0, modulePreload: { polyfill: false }, chunkSizeWarningLimit: 700 },
+    build: {
+      assetsInlineLimit: 0,
+      modulePreload: { polyfill: false },
+      chunkSizeWarningLimit: 700,
+      rolldownOptions: { input: ["index.html", "deploy.html"] },
+    },
     plugins: [react(), contentSecurityPolicy(env.VITE_RPC_URL ? new URL(env.VITE_RPC_URL).origin : "")],
     test: { include: ["tests/**/*.test.js"], testTimeout: 30000 },
   };

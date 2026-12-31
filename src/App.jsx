@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useReducer, useRef, useState } from "react";
-import { configured, openRegistry } from "./chain/index";
+import { keepPlace, lastPlace, network, openRegistry } from "./chain/index";
 import { SAMPLE } from "./chain/trial";
 import { asksCalm, calm, setCalm } from "./lib/calm";
 import { toHex } from "./lib/glass";
@@ -51,7 +51,9 @@ export default function App() {
   const [certificate, setCertificate] = useState(null);
   const [dropping, setDropping] = useState(false);
   const turn = useRef(null); // cancels what an older file was doing
-  const trial = !configured;
+  const [where, setWhere] = useState(lastPlace);
+  const carried = useRef(null); // the file that goes along to the other registry
+  const trial = where !== "chain";
 
   const stock = useCallback((r) => {
     setRack((s) => ({ ...s, error: null }));
@@ -66,13 +68,21 @@ export default function App() {
 
   useEffect(() => {
     let r;
-    openRegistry().then((opened) => {
+    let left = false;
+    openRegistry(where).then((opened) => {
+      if (left) {
+        opened.destroy?.();
+        return;
+      }
       r = opened;
       setRegistry(opened);
       stock(opened);
     });
-    return () => r?.destroy?.();
-  }, [stock]);
+    return () => {
+      left = true;
+      r?.destroy?.();
+    };
+  }, [stock, where]);
 
   useLayoutEffect(() => {
     let left = false;
@@ -175,6 +185,22 @@ export default function App() {
     },
     [begin, look, registry, restart, view.against, view.step],
   );
+
+  function moveTo(next, file) {
+    keepPlace(next);
+    carried.current = file ? { hash: view.hash, file: view.file } : null;
+    if (file) set({ step: "looking", error: null });
+    else restart();
+    setRegistry(null);
+    setRack({ list: null, error: null });
+    setWhere(next);
+  }
+  useEffect(() => {
+    if (!registry || !carried.current) return;
+    const { hash, file } = carried.current;
+    carried.current = null;
+    look(hash, file, null, begin());
+  }, [begin, look, registry]);
 
   async function register() {
     const signal = turn.current?.signal || begin();
@@ -282,6 +308,8 @@ export default function App() {
             names={names}
             trial={trial}
             registry={registry}
+            network={network}
+            onMove={() => moveTo(trial ? "chain" : "trial", true)}
             onText={(value) => {
               const hash = ofText(value);
               set({ text: value, hash });
@@ -302,8 +330,9 @@ export default function App() {
         <Rack
           rack={rack}
           names={names}
-          info={info}
           trial={trial}
+          network={network}
+          onMove={() => moveTo(trial ? "chain" : "trial", false)}
           onRetry={() => stock(registry)}
           onReset={() => {
             registry.reset();
@@ -320,7 +349,20 @@ export default function App() {
           Plexus, by João Dinis Costa.{" "}
           {info.address ? (
             <>
-              Registry <span className="hex">{info.address}</span> on {info.name}.
+              Registry{" "}
+              {info.explorer ? (
+                <a
+                  className="hex"
+                  href={`${info.explorer}/address/${info.address}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {info.address}
+                </a>
+              ) : (
+                <span className="hex">{info.address}</span>
+              )}{" "}
+              on {info.name}.
             </>
           ) : (
             "Running with a practice registry."

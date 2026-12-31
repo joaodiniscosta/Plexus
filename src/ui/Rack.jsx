@@ -7,7 +7,7 @@ import Plate from "./Plate.jsx";
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 /** Everything registered, standing on edge. The one at the front turns to face you. */
-export default function Rack({ rack, names, info, trial, onCompare, onCertificate, onRetry, onReset }) {
+export default function Rack({ rack, names, trial, network, onMove, onCompare, onCertificate, onRetry, onReset }) {
   const row = useRef(null);
   const [at, setAt] = useState(0);
   const list = rack.list || [];
@@ -68,9 +68,17 @@ export default function Rack({ rack, names, info, trial, onCompare, onCertificat
           {trial ? (
             "A practice registry, kept in this browser. It starts with four samples, and nothing you add is published."
           ) : (
-            <>The newest files in the registry on {info.name}.</>
+            <>
+              The newest files in the registry on {network.name}
+              {network.test && ", a network for tests, where nothing costs real money"}.
+            </>
           )}
         </p>
+        {network && (
+          <button type="button" className="plain" onClick={onMove}>
+            {trial ? `Use the registry on ${network.name}` : "Use the practice registry"}
+          </button>
+        )}
       </div>
       {rack.error ? (
         <div className="wrap">

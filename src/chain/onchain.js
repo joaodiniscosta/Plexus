@@ -1,8 +1,9 @@
 // The registry on a real network. Reading needs no wallet; registering asks one.
-import { BrowserProvider, Contract, Interface, JsonRpcProvider, toBeHex } from "ethers";
+import { Contract, Interface, JsonRpcProvider } from "ethers";
 import { fromHex, toHex } from "../lib/glass";
 import { RegistryError } from "./errors";
 import artifact from "./registry.json";
+import { signerOn } from "./wallet";
 
 const codes = new Interface(artifact.abi);
 const isLocal = (url) => ["127.0.0.1", "localhost", "[::1]"].includes(new URL(url).hostname);
@@ -39,7 +40,7 @@ const read = (r) => ({
   note: r.note,
 });
 
-export function chainRegistry({ rpc, chainId, address, name, explorer, wallet = globalThis.ethereum }) {
+export function chainRegistry({ rpc, chainId, address, name, explorer, test, wallet = globalThis.ethereum }) {
   const provider = new JsonRpcProvider(rpc, chainId, { staticNetwork: true, batchMaxCount: 1 });
   const contract = new Contract(address, artifact.abi, provider);
   let checked = null;
@@ -59,23 +60,12 @@ export function chainRegistry({ rpc, chainId, address, name, explorer, wallet = 
       if (isLocal(rpc)) return provider.getSigner(0); // the open accounts of a development chain
       throw new RegistryError("no-wallet");
     }
-    const browser = new BrowserProvider(wallet, "any");
-    await browser.send("eth_requestAccounts", []);
-    if (Number((await browser.getNetwork()).chainId) !== chainId) {
-      try {
-        await browser.send("wallet_switchEthereumChain", [{ chainId: toBeHex(chainId).replace(/^0x0+/, "0x") }]);
-      } catch (e) {
-        if ((e?.info?.error || e?.error || e)?.code === 4001 || e?.code === "ACTION_REJECTED")
-          throw new RegistryError("rejected", e);
-        throw new RegistryError("wrong-network", e);
-      }
-    }
-    return browser.getSigner();
+    return signerOn(wallet, chainId);
   }
 
   return {
     kind: "chain",
-    info: { name, address, chainId, explorer },
+    info: { name, address, chainId, explorer, test },
     find: (hash) =>
       guard(
         ready()

@@ -33,7 +33,7 @@ npm run dev            # with a practice registry, kept in the browser
 npm run lint           # ESLint and Prettier
 npm test               # the encoding, and the contract on a real local chain
 npm run build          # production build in ./dist
-npm run test:browser   # the built app in a computer's browser and an iPhone's, with accessibility checks
+npm run test:browser   # the built app, also with a local chain, in a computer's browser and an iPhone's
 ```
 
 ### With a local blockchain
@@ -46,11 +46,11 @@ npm run dev
 
 ### On a public test network
 
-```bash
-RPC_URL=https://... PRIVATE_KEY=0x... npm run deploy
-```
+Open [the page that publishes the contract](https://joaodiniscosta.github.io/Plexus/deploy.html) in a browser with a wallet, choose Sepolia or Hoodi, and confirm it there. No private key is typed anywhere, and the page refuses networks where money is real. It ends with the three settings the app needs. Put them in `.env.local`, or in the repository under Settings, Secrets and variables, Actions, Variables.
 
-Use a key that holds nothing but test funds, and don't save it in a file. The command prints the three settings the app needs. Put them in `.env.local`, or in the repository under Settings, Secrets and variables, Actions, Variables. Reading needs no wallet. Registering uses the wallet in the browser.
+With those settings the app still starts with the practice registry, so anybody can try it without a wallet, and it offers the real one next to it. Reading needs no wallet. Registering uses the one in the browser.
+
+Without a browser, `RPC_URL=https://... PRIVATE_KEY=0x... npm run deploy` does the same. Use a key that holds nothing but test funds, and don't save it in a file.
 
 Every push to `main` goes through the lint and all the tests, and is published to GitHub Pages if they pass. Settings, Pages needs _GitHub Actions_ as its source.
 
@@ -71,6 +71,7 @@ Every push to `main` goes through the lint and all the tests, and is published t
 | `src/lib/scope.js`             | The discs and the word, in WebGL                           |
 | `src/lib/light.js`             | The angle of the ring, which the whole page follows        |
 | `src/chain/`                   | The registry on a network, and the practice one            |
+| `src/deploy/`                  | The page that publishes the contract from a wallet         |
 | `src/ui/`                      | The stage, the ring, the registered discs, the certificate |
 
 Built with React, Vite and ethers. Type: Anybody by Etcetera Type Company, under the SIL Open Font License (`src/fonts/OFL.txt`).

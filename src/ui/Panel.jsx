@@ -33,6 +33,8 @@ export default function Panel({
   names,
   trial,
   registry,
+  network,
+  onMove,
   onText,
   onUseText,
   onFile,
@@ -256,6 +258,14 @@ export default function Panel({
             </button>
             {!busy && again}
           </p>
+          {trial && network && !busy && (
+            <p className="fine">
+              This is practice.{" "}
+              <button type="button" className="inline" onClick={onMove}>
+                Register it on {network.name} instead
+              </button>
+            </p>
+          )}
         </form>
       </>
     );
@@ -270,9 +280,15 @@ export default function Panel({
           <button type="button" className="key" onClick={onRetry}>
             Try again
           </button>
-          <button type="button" className="plain" onClick={onRestart}>
-            Start over
-          </button>
+          {error.code === "no-wallet" ? (
+            <button type="button" className="plain" onClick={onMove}>
+              Use the practice registry
+            </button>
+          ) : (
+            <button type="button" className="plain" onClick={onRestart}>
+              Start over
+            </button>
+          )}
         </p>
       </>
     );

@@ -20,6 +20,14 @@ export function factsOf({ record, name, info }) {
   ].filter(Boolean);
 }
 
+/** What a certificate can't promise, or null when it comes from a network that is meant to last. */
+export const limitOf = ({ info }) =>
+  !info.address
+    ? "Practice registry. This certificate proves nothing."
+    : info.test
+      ? `${info.name} is a network for tests, and it can be switched off one day. Don’t rely on this for anything that matters.`
+      : null;
+
 export const stepsOf = ({ record, info }) => [
   "Work out the fingerprint of the file yourself. On a Mac or Linux: shasum -a 256 the-file. On Windows: certutil -hashfile the-file SHA256.",
   "Compare it with the fingerprint above. If a single character differs, it isn’t the same file.",
@@ -53,7 +61,7 @@ ol{margin:0;padding-left:22px}li{margin-bottom:8px;overflow-wrap:anywhere}.trial
 </style></head><body><main>
 <div class="disc">${plateSvg(what.record.hash)}</div>
 <h1>Certificate of registration</h1>
-${what.info.address ? "" : '<p class="trial">Practice registry. This certificate proves nothing.</p>'}
+${limitOf(what) ? `<p class="trial">${escape(limitOf(what))}</p>` : ""}
 <dl>${rows}</dl>
 <h2>How to check it without Plexus</h2><ol>${steps}</ol>
 </main></body></html>

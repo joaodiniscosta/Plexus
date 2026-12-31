@@ -5,6 +5,7 @@ import { ContractFactory, JsonRpcProvider } from "ethers";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { compile } from "../scripts/compile";
 import { chainRegistry } from "../src/chain/onchain";
+import { connect, publish } from "../src/deploy/publish";
 import { firstBreak, SAMPLE, trialRegistry } from "../src/chain/trial";
 import { ofText } from "../src/lib/fingerprint";
 
@@ -54,6 +55,38 @@ afterAll(() => {
 
 test("the compiled contract in the app matches its source", () => {
   expect(artifact).toEqual(compile());
+});
+
+test("the contract is published from a wallet, and works", async () => {
+  const { signer, balance } = await connect(walletOf(7), 31337);
+  expect(balance).toBeGreaterThan(0n);
+  const { address: mine } = await publish(signer, 31337);
+  const registry = open({ address: mine, wallet: walletOf(7) });
+  await registry.register(ofText("first"), "First");
+  expect((await registry.latest(5)).map((r) => r.note)).toEqual(["First"]);
+});
+
+test("the contract is never published where money is real", async () => {
+  const calls = [];
+  const wallet = { request: async ({ method }) => calls.push(method) };
+  await expect(connect(wallet, 1)).rejects.toMatchObject({ code: "real-money" });
+  expect(calls).toEqual([]);
+  // Nor if the wallet is moved to another network after it was connected.
+  let chain = "0x7a69";
+  const moving = {
+    request: (call) => {
+      if (call.method === "eth_chainId") return Promise.resolve(chain);
+      calls.push(call.method);
+      return walletOf(8).request(call);
+    },
+  };
+  const { signer } = await connect(moving, 31337);
+  chain = "0x1";
+  await new Promise((r) => {
+    setTimeout(r, 300); // ethers remembers an answer for a quarter of a second
+  });
+  await expect(publish(signer, 31337)).rejects.toMatchObject({ code: "wrong-network" });
+  expect(calls).not.toContain("eth_sendTransaction");
 });
 
 test("a file is unknown, then registered, then found", async () => {
